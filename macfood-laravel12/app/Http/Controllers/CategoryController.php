@@ -12,7 +12,7 @@ class CategoryController extends Controller
         return view('taxonomy.index', [
             'title' => 'Categories',
             'intro' => 'Browse recipes by type of dish.',
-            'items' => Category::withCount('recipes')->orderBy('name')->get(),
+            'items' => Category::withCount(['recipes' => fn ($query) => $query->published()])->orderBy('name')->get(),
             'route' => 'categories.show',
         ]);
     }
@@ -26,6 +26,7 @@ class CategoryController extends Controller
             'backRoute' => 'categories.index',
             'backLabel' => 'All categories',
             'recipes' => $category->recipes()
+                ->published()
                 ->select(['id', 'title', 'slug', 'category_id', 'cuisine_id', 'status'])
                 ->with(['category:id,name,slug', 'cuisine:id,name,slug'])
                 ->orderBy('title')

@@ -40,13 +40,20 @@ class Recipe extends Model
     }
 
     /**
-     * Recipes that search engines may index.
+     * Recipes that visitors may see. Drafts (all imported recipes until their
+     * content rights are confirmed) are never shown on the public site.
+     */
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where($query->qualifyColumn('status'), self::STATUS_PUBLISHED);
+    }
+
+    /**
+     * Recipes that search engines may index: the same set visitors may see.
      */
     public function scopeIndexable(Builder $query): Builder
     {
-        return config('macfood.index_drafts')
-            ? $query
-            : $query->where('status', self::STATUS_PUBLISHED);
+        return $this->scopePublished($query);
     }
 
     /**
@@ -67,9 +74,14 @@ class Recipe extends Model
         });
     }
 
+    public function isPublished(): bool
+    {
+        return $this->status === self::STATUS_PUBLISHED;
+    }
+
     public function isIndexable(): bool
     {
-        return $this->status === self::STATUS_PUBLISHED || config('macfood.index_drafts');
+        return $this->isPublished();
     }
 
     /**

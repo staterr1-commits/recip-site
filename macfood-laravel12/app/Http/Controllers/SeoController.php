@@ -27,8 +27,8 @@ class SeoController extends Controller
         foreach (Cuisine::orderBy('name')->get(['slug', 'updated_at']) as $cuisine) {
             $urls->push(['loc' => route('cuisines.show', $cuisine), 'lastmod' => $cuisine->updated_at, 'priority' => '0.7']);
         }
-        // Drafts (all imported legacy recipes for now) are excluded unless MACFOOD_INDEX_DRAFTS=true.
-        Recipe::indexable()->orderBy('id')->select(['id', 'slug', 'updated_at'])
+        // Only published recipes; drafts (all imported recipes for now) are never listed.
+        Recipe::published()->orderBy('id')->select(['id', 'slug', 'updated_at'])
             ->chunk(1000, function ($recipes) use ($urls) {
                 foreach ($recipes as $recipe) {
                     $urls->push(['loc' => route('recipes.show', $recipe), 'lastmod' => $recipe->updated_at, 'priority' => '0.6']);

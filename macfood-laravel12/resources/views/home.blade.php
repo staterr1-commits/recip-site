@@ -17,6 +17,9 @@
                     'keep' => ['category' => $activeCategory?->slug, 'cuisine' => $activeCuisine?->slug],
                 ])
             </div>
+            @if ($q !== '')
+                <p class="mt-2 text-sm text-stone-500">Words shorter than {{ \App\Support\Search\SearchTerms::MIN_WORD_LENGTH }} letters, numbers and common words such as “the”, “and” or “with” are ignored.</p>
+            @endif
         </div>
     </section>
 

@@ -13,11 +13,37 @@ return [
     'adsense_client' => env('ADSENSE_CLIENT'),
 
     /*
-     * Recipes with status "draft" are rendered but marked noindex and left
-     * out of the sitemap, unless this is switched on. All imported legacy
-     * recipes are drafts until their content rights are confirmed.
+     * Recipes with status "draft" are never shown to visitors: no page, no
+     * listing, no search result, no sitemap entry. All imported recipes are
+     * drafts until their content rights are confirmed.
      */
-    'index_drafts' => (bool) env('MACFOOD_INDEX_DRAFTS', false),
 
     'per_page' => 24,
+
+    /*
+     * Display names for open-recipe-archive collections (historical recipes).
+     */
+    'archive_collections' => [
+        'australian-table' => 'Colonial Australian',
+        'indian-kitchen' => 'Anglo-Indian',
+        'jewish-kitchen' => 'Jewish',
+        'louisiana-creole' => 'Louisiana Creole',
+        'ottoman-turkish' => 'Ottoman Turkish',
+        'victorian-britain' => 'Victorian British',
+        'ye-old-american' => 'Early American',
+    ],
+
+    /*
+     * Cuisine (slug) that a historical collection belongs to, used by the
+     * cuisine filter of the search. A collection without an entry here
+     * (jewish-kitchen, indian-kitchen, louisiana-creole) has no cuisine and
+     * is never matched by it. Only collections whose origin is confirmed
+     * get an entry.
+     */
+    'archive_collection_cuisines' => [
+        'australian-table' => 'australian',
+        'ottoman-turkish' => 'turkish',
+        'victorian-britain' => 'british',
+        'ye-old-american' => 'united-states',
+    ],
 ];

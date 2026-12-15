@@ -9,6 +9,7 @@
         ['label' => 'Home', 'route' => 'home', 'active' => 'home'],
         ['label' => 'Categories', 'route' => 'categories.index', 'active' => 'categories.*'],
         ['label' => 'Cuisines', 'route' => 'cuisines.index', 'active' => 'cuisines.*'],
+        ['label' => 'Historical recipes', 'route' => 'archive-recipes.index', 'active' => 'archive-recipes.*'],
         ['label' => 'Search', 'route' => 'search', 'active' => 'search'],
     ];
 @endphp
@@ -88,6 +89,7 @@
                 <ul class="mt-2 space-y-1 text-sm">
                     <li><a class="hover:text-white" href="{{ route('categories.index') }}">Categories</a></li>
                     <li><a class="hover:text-white" href="{{ route('cuisines.index') }}">Cuisines</a></li>
+                    <li><a class="hover:text-white" href="{{ route('archive-recipes.index') }}">Historical recipes</a></li>
                     <li><a class="hover:text-white" href="{{ route('search') }}">Search</a></li>
                 </ul>
             </nav>

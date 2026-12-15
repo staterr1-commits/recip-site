@@ -5,12 +5,12 @@ namespace Tests\Feature;
 use App\Models\Category;
 use App\Models\Cuisine;
 use App\Models\Recipe;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\ResetsDatabase;
 use Tests\TestCase;
 
 class SitePagesTest extends TestCase
 {
-    use RefreshDatabase;
+    use ResetsDatabase;
 
     private function makeRecipe(array $overrides = []): Recipe
     {
@@ -38,7 +38,7 @@ class SitePagesTest extends TestCase
 
     public function test_public_pages_respond(): void
     {
-        $this->makeRecipe();
+        $this->makeRecipe(['status' => Recipe::STATUS_PUBLISHED]);
 
         foreach (['/', '/search', '/search?q=prawn', '/categories', '/categories/seafood', '/cuisines', '/cuisines/brazilian',
             '/recipes/shrimp-fritters', '/privacy-policy', '/terms', '/about', '/contact'] as $uri) {
@@ -48,7 +48,7 @@ class SitePagesTest extends TestCase
 
     public function test_recipe_page_shows_content_without_external_images(): void
     {
-        $recipe = $this->makeRecipe();
+        $recipe = $this->makeRecipe(['status' => Recipe::STATUS_PUBLISHED]);
 
         $response = $this->get('/recipes/shrimp-fritters')
             ->assertOk()
@@ -60,7 +60,7 @@ class SitePagesTest extends TestCase
             ->assertDontSee('step 1')
             ->assertDontSee('themealdb.com/images', false)
             ->assertSee('"@type":"Recipe"', false)
-            ->assertSee('<meta name="robots" content="noindex,follow">', false);
+            ->assertDontSee('<meta name="robots" content="noindex,follow">', false);
 
         // Display formatting must not change stored text.
         $this->assertSame("step 1\r\nHeat the oil.\r\n\r\nstep 2\r\nFry the prawns ▢ until golden.", $recipe->fresh()->instructions);

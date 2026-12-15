@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ArchiveRecipeController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CuisineController;
@@ -10,6 +11,13 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [RecipeController::class, 'home'])->name('home');
 Route::get('/search', [RecipeController::class, 'search'])->name('search');
 Route::get('/recipes/{recipe:slug}', [RecipeController::class, 'show'])->name('recipes.show');
+Route::get('/historical-recipes', [ArchiveRecipeController::class, 'index'])->name('archive-recipes.index');
+Route::get('/historical-recipes/{collection}', [ArchiveRecipeController::class, 'collection'])
+    ->where('collection', '[a-z0-9-]+')
+    ->name('archive-recipes.collection');
+Route::get('/historical-recipes/{collection}/{slug}', [ArchiveRecipeController::class, 'show'])
+    ->where(['collection' => '[a-z0-9-]+', 'slug' => '[a-z0-9-]+'])
+    ->name('archive-recipes.show');
 
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
 Route::get('/categories/{category:slug}', [CategoryController::class, 'show'])->name('categories.show');
