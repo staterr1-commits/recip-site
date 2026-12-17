@@ -13,9 +13,11 @@
     @section('robots', 'noindex,follow')
 @endunless
 
-@push('head')
-    <script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
-@endpush
+@if ($recipe->isVisibleOnSite(\App\Models\PublicationPermission::SCOPE_STRUCTURED_DATA))
+    @push('head')
+        <script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+    @endpush
+@endif
 
 @section('content')
     <article class="max-w-4xl mx-auto px-4 py-10">

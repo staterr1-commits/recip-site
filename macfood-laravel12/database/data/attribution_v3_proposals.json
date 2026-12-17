@@ -1,0 +1,386 @@
+{
+  "process": "v3-attribution-check",
+  "checked_on": "2026-12-15",
+  "note": "Proposals only. They never verify anything: the edition year of every source stays unverified until a person decides with attribution:review. Not covered by V3 (no proposal): American Cookery, The Art of Living in Australia.",
+  "evidence_dir": "attribution_evidence/v3_2026-12-15",
+  "sources": [
+    {
+      "legacy_key": "australian-table|The English and Australian Cookery Book",
+      "v3_edition_status": "verified",
+      "proposals": {
+        "edition_year": "1864",
+        "title_full": "The English and Australian Cookery Book: Cookery for the Many, as Well as for the \"Upper Ten Thousand\"",
+        "publisher": "London: Sampson Low, Son, and Marston",
+        "author": "Edward Abbott"
+      },
+      "author_attribution_status_suggested": "catalogue",
+      "first_published_stated": null,
+      "digitised_on": "2015-08-26",
+      "author_dates_source": "Library catalogue (Internet Archive item, Univ. of Leeds Library): \"Abbott, Edward, 1801-1869\"",
+      "rationale": "Internet Archive item b21505524: catalogue date 1864 for the scanned copy.",
+      "evidence": [
+        {
+          "file": "ia_b21505524.json",
+          "kind": "catalogue_record",
+          "claim": "edition_year",
+          "url": "https://archive.org/metadata/b21505524",
+          "retrieved_at": "2026-12-15",
+          "sha256": "21f5584cdbbe65093fbacce01e823255253d1b14b559ff2aeab39e149fcb6c13"
+        }
+      ]
+    },
+    {
+      "legacy_key": "victorian-britain|The Book of Household Management",
+      "v3_edition_status": "unverified",
+      "proposals": {
+        "edition_year": null,
+        "title_full": "The Book of Household Management",
+        "publisher": "S. O. Beeton",
+        "author": "Isabella Beeton"
+      },
+      "author_attribution_status_suggested": "catalogue",
+      "first_published_stated": "1861 (first bound edition, as stated in the text)",
+      "digitised_on": "2003-11-01",
+      "author_dates_source": "Project Gutenberg catalogue: Beeton, Mrs. (Isabella Mary), 1836–1865",
+      "rationale": "The transcription states the publication history (\"24 monthly parts 1859–1861\"; \"first published in a bound edition 1861\") but not the year of the copy that was transcribed. Edition year of the source copy is therefore not confirmed. The digital copy does not state which edition it reproduces, so no year is shown. The evidence is listed in the V3 report.",
+      "evidence": [
+        {
+          "file": "pg10136.rdf",
+          "kind": "catalogue_record",
+          "claim": "author",
+          "url": "https://www.gutenberg.org/ebooks/10136.rdf",
+          "retrieved_at": "2026-12-15",
+          "sha256": "14982a5975e15b765845aff666af87de3b17fb4d9a4ead4cfc4e4b7813b8f52a"
+        },
+        {
+          "file": "pg10136_titlepage.txt",
+          "kind": "title_page_text",
+          "claim": "edition_year",
+          "url": "https://www.gutenberg.org/ebooks/10136",
+          "retrieved_at": "2026-12-15",
+          "note": "Header and first 150 lines after the start marker of the plain-text transcription. SHA-256 of the full transcription file checked in V3: 8a546e25e6cda0294b70fde4c6735f69460f75db9e586958f9eb87a688722e61",
+          "sha256": "f4d7e5ff7698a32ae61a142fe5a2a2a44a508239d225af7d70f0ce66c7dd597c"
+        }
+      ]
+    },
+    {
+      "legacy_key": "indian-kitchen|The Indian Cookery Book",
+      "v3_edition_status": "verified",
+      "proposals": {
+        "edition_year": "1880",
+        "title_full": "The Indian Cookery Book: A Practical Handbook to the Kitchen in India, Adapted to the Three Presidencies",
+        "publisher": "Calcutta: Thacker, Spink & Co."
+      },
+      "author_attribution_status_suggested": "unknown",
+      "first_published_stated": null,
+      "digitised_on": "2013-07-02",
+      "author_dates_source": null,
+      "rationale": "Internet Archive item indiancookeryboo00unse: catalogue date 1880; no author named in the catalogue.",
+      "evidence": [
+        {
+          "file": "ia_indiancookeryboo00unse.json",
+          "kind": "catalogue_record",
+          "claim": "edition_year",
+          "url": "https://archive.org/metadata/indiancookeryboo00unse",
+          "retrieved_at": "2026-12-15",
+          "sha256": "dd57ee9f53efa0f6b68cfccb30547c4ad9388a68402dd8e3a0c0017391805855"
+        }
+      ]
+    },
+    {
+      "legacy_key": "indian-kitchen|Culinary Jottings for Madras",
+      "v3_edition_status": "verified",
+      "proposals": {
+        "edition_year": "1885",
+        "title_full": "Culinary Jottings: A Treatise in Thirty Chapters on Reformed Cookery for Anglo-Indian Rites … (catalogue title)",
+        "publisher": "Madras: Higginbotham and Co.",
+        "author": "A. R. Kenney-Herbert (\"Wyvern\")"
+      },
+      "author_attribution_status_suggested": "catalogue",
+      "first_published_stated": null,
+      "digitised_on": "2007-10-12",
+      "author_dates_source": "Library catalogue (Internet Archive item, NYPL): \"Kenney-Herbert, A. R. (Arthur Robert), 1840-1916\"",
+      "rationale": "Internet Archive item culinaryjottings00kenn: catalogue date 1885.",
+      "evidence": [
+        {
+          "file": "ia_culinaryjottings00kenn.json",
+          "kind": "catalogue_record",
+          "claim": "edition_year",
+          "url": "https://archive.org/metadata/culinaryjottings00kenn",
+          "retrieved_at": "2026-12-15",
+          "sha256": "7b1f1330f359f3f345d653b604d10315e9c8da210a20f6b4640bc7c2c9aab7f7"
+        }
+      ]
+    },
+    {
+      "legacy_key": "jewish-kitchen|An Easy and Economical Book of Jewish Cookery",
+      "v3_edition_status": "verified",
+      "proposals": {
+        "edition_year": "1874",
+        "title_full": "An Easy and Economical Book of Jewish Cookery: Upon Strictly Orthodox Principles",
+        "publisher": "Publisher not identified in the catalogue",
+        "author": "Estella Atrutel"
+      },
+      "author_attribution_status_suggested": "catalogue",
+      "first_published_stated": null,
+      "digitised_on": "2016-03-22",
+      "author_dates_source": null,
+      "rationale": "Internet Archive item b2807967x: catalogue date 1874.",
+      "evidence": [
+        {
+          "file": "ia_b2807967x.json",
+          "kind": "catalogue_record",
+          "claim": "edition_year",
+          "url": "https://archive.org/metadata/b2807967x",
+          "retrieved_at": "2026-12-15",
+          "sha256": "ac9791234ddd30ea699efd3a2a35b7ce00a6aac60489466b6f7d7809a76fdfdf"
+        }
+      ]
+    },
+    {
+      "legacy_key": "jewish-kitchen|The Jewish Manual",
+      "v3_edition_status": "verified",
+      "proposals": {
+        "edition_year": "1846",
+        "title_full": "The Jewish Manual; or Practical Information in Jewish and Modern Cookery, with a Collection of Valuable Recipes and Hints Relating to the Toilette",
+        "publisher": "London: T. & W. Boone",
+        "author": "Judith Cohen Montefiore"
+      },
+      "author_attribution_status_suggested": "attributed",
+      "first_published_stated": null,
+      "digitised_on": "2015-08-25",
+      "author_dates_source": "Library catalogue (Wellcome Library): \"Montefiore, Judith Cohen, Lady, -1862\" — shown as an attribution, not as a confirmed authorship",
+      "rationale": "Internet Archive item b22021371: catalogue date 1846.",
+      "evidence": [
+        {
+          "file": "ia_b22021371.json",
+          "kind": "catalogue_record",
+          "claim": "edition_year",
+          "url": "https://archive.org/metadata/b22021371",
+          "retrieved_at": "2026-12-15",
+          "sha256": "f3a392034ffab502d0ee928d8b9a47e898a95d829723469531219d5d548ce32d"
+        }
+      ]
+    },
+    {
+      "legacy_key": "louisiana-creole|La Cuisine Creole",
+      "v3_edition_status": "verified",
+      "proposals": {
+        "edition_year": "1885",
+        "title_full": "La Cuisine Creole: A Collection of Culinary Recipes from Leading Chefs and Noted Creole Housewives, Who Have Made New Orleans Famous for Its Cuisine",
+        "publisher": "New Orleans: F. F. Hansell & Bro.",
+        "author": "Lafcadio Hearn"
+      },
+      "author_attribution_status_suggested": "catalogue",
+      "first_published_stated": null,
+      "digitised_on": "2021-03-31",
+      "author_dates_source": "Library catalogue (Internet Archive item, BYU): \"Hearn, Lafcadio, 1850-1904\"",
+      "rationale": "Internet Archive item lacuisinecreolec00hear: catalogue date 1885.",
+      "evidence": [
+        {
+          "file": "ia_lacuisinecreolec00hear.json",
+          "kind": "catalogue_record",
+          "claim": "edition_year",
+          "url": "https://archive.org/metadata/lacuisinecreolec00hear",
+          "retrieved_at": "2026-12-15",
+          "sha256": "667c722da3f22b0281ba3805b927a2cab5014f1da455ec82359f966d63b8db4f"
+        }
+      ]
+    },
+    {
+      "legacy_key": "ottoman-turkish|A Turkish Cookery Book",
+      "v3_edition_status": "verified",
+      "proposals": {
+        "edition_year": "1864",
+        "title_full": "Turkish Cookery Book: A Collection of Receipts Dedicated to Those Royal and Distinguished Personages, the Guests of His Highness the Late Viceroy of Egypt…",
+        "publisher": "London: s.n.",
+        "author": "Turabi Efendi"
+      },
+      "author_attribution_status_suggested": "unconfirmed",
+      "first_published_stated": null,
+      "digitised_on": "2015-10-01",
+      "author_dates_source": "Name used in the demo data; the library catalogue record lists no creator — author not confirmed",
+      "rationale": "Internet Archive item b21527830: catalogue date 1864.",
+      "evidence": [
+        {
+          "file": "ia_b21527830.json",
+          "kind": "catalogue_record",
+          "claim": "edition_year",
+          "url": "https://archive.org/metadata/b21527830",
+          "retrieved_at": "2026-12-15",
+          "sha256": "23cd13e05204ecff2ccf690dcf14d52b12fd85ace7f5901434c4d6a2cac860a0"
+        }
+      ]
+    },
+    {
+      "legacy_key": "ye-old-american|The Whitehouse Cookbook",
+      "v3_edition_status": "conflict",
+      "proposals": {
+        "edition_year": null,
+        "title_full": "The White House Cook Book",
+        "publisher": null,
+        "author": "F. L. Gillette and Hugo Ziemann"
+      },
+      "author_attribution_status_suggested": "catalogue",
+      "first_published_stated": null,
+      "digitised_on": "2004-11-02",
+      "author_dates_source": "Project Gutenberg catalogue: Gillette, F. L. (Fanny Lemira), 1828–1926",
+      "rationale": "The title page of the transcription reads 1887, but the same text contains a portrait of Helen Herron Taft (First Lady from 1909). The transcribed copy is a later printing; its year is not confirmed. The date printed in the digital copy conflicts with its own contents, so no year is shown. The evidence is listed in the V3 report.",
+      "evidence": [
+        {
+          "file": "pg13923.rdf",
+          "kind": "catalogue_record",
+          "claim": "author",
+          "url": "https://www.gutenberg.org/ebooks/13923.rdf",
+          "retrieved_at": "2026-12-15",
+          "sha256": "d7426af26f59ed6c3039f927848f3817ddfae4a6a8227e5741e40af1118128dc"
+        },
+        {
+          "file": "pg13923_titlepage.txt",
+          "kind": "title_page_text",
+          "claim": "edition_year",
+          "url": "https://www.gutenberg.org/ebooks/13923",
+          "retrieved_at": "2026-12-15",
+          "note": "Header and first 150 lines after the start marker of the plain-text transcription. SHA-256 of the full transcription file checked in V3: 3ed92a79980bb47b4a1f7043df61c16ea871640f60774af9743bf14f783e0a2e",
+          "sha256": "b8ebc92028a19728fbb4afbec1519964e0f37248bcc7ff5ae7d23d10861b5826"
+        }
+      ]
+    },
+    {
+      "legacy_key": "ye-old-american|Common Sense in the Household",
+      "v3_edition_status": "verified",
+      "proposals": {
+        "edition_year": "1883",
+        "title_full": "Common Sense in the Household: A Manual of Practical Housewifery",
+        "publisher": "New York: Charles Scribner’s Sons",
+        "author": "Marion Harland"
+      },
+      "author_attribution_status_suggested": "catalogue",
+      "first_published_stated": "1871 (copyright entry printed in the book)",
+      "digitised_on": "2015-04-27",
+      "author_dates_source": "Project Gutenberg catalogue: Harland, Marion, 1830–1922",
+      "rationale": "Title page of the transcribed copy: \"New York: Charles Scribner’s Sons, 1883\". (The demo data said 1871 — the year of the first copyright entry, not of this edition.)",
+      "evidence": [
+        {
+          "file": "pg48804.rdf",
+          "kind": "catalogue_record",
+          "claim": "author",
+          "url": "https://www.gutenberg.org/ebooks/48804.rdf",
+          "retrieved_at": "2026-12-15",
+          "sha256": "ccf7a438d0b952be6bc7acf3209718d8f492840a535b6850a259b1cc1944a673"
+        },
+        {
+          "file": "pg48804_titlepage.txt",
+          "kind": "title_page_text",
+          "claim": "edition_year",
+          "url": "https://www.gutenberg.org/ebooks/48804",
+          "retrieved_at": "2026-12-15",
+          "note": "Header and first 150 lines after the start marker of the plain-text transcription. SHA-256 of the full transcription file checked in V3: 595da883ce36aa9a8ad8a6eec24ac34a1e4bf8c93062d05fd1c039ebc0067506",
+          "sha256": "bfe2f4b14f59f299a1cb35b070d93a0cfb7e62a5cc7d539f6765507ad3e2b0ae"
+        }
+      ]
+    },
+    {
+      "legacy_key": "ye-old-american|The Boston Cooking-School Cook Book",
+      "v3_edition_status": "verified",
+      "proposals": {
+        "edition_year": "1910",
+        "title_full": "The Boston Cooking-School Cook Book (revised, with one hundred and twenty-five new recipes)",
+        "publisher": "Boston: Little, Brown, and Company",
+        "author": "Fannie Merritt Farmer"
+      },
+      "author_attribution_status_suggested": "catalogue",
+      "first_published_stated": "1896 (first copyright year printed in the book)",
+      "digitised_on": "2021-04-11",
+      "author_dates_source": "Project Gutenberg catalogue: Farmer, Fannie Merritt, 1857–1915",
+      "rationale": "Title page of the transcribed copy: \"Revised … Boston: Little, Brown, and Company, 1910\". (The demo data said 1896 — the first edition.)",
+      "evidence": [
+        {
+          "file": "pg65061.rdf",
+          "kind": "catalogue_record",
+          "claim": "author",
+          "url": "https://www.gutenberg.org/ebooks/65061.rdf",
+          "retrieved_at": "2026-12-15",
+          "sha256": "251d963fb2fcbb0d4f48546cbecb1cc65b6b1b07ce8e330a7d9d3bd7fe0f9310"
+        },
+        {
+          "file": "pg65061_titlepage.txt",
+          "kind": "title_page_text",
+          "claim": "edition_year",
+          "url": "https://www.gutenberg.org/ebooks/65061",
+          "retrieved_at": "2026-12-15",
+          "note": "Header and first 150 lines after the start marker of the plain-text transcription. SHA-256 of the full transcription file checked in V3: d2718031e98e4f4bc2237353a47ad7e2885aadec01a0b19a057f563ad3c6bbe1",
+          "sha256": "331d1638362f2746ec691fc9a3481d041df6a65b2dcf154273627584389b1516"
+        }
+      ]
+    },
+    {
+      "legacy_key": "ye-old-american|Miss Leslie's Complete Cookery",
+      "v3_edition_status": "verified",
+      "proposals": {
+        "edition_year": "1853",
+        "title_full": "Miss Leslie’s Complete Cookery: Directions for Cookery, in Its Various Branches (forty-ninth edition)",
+        "publisher": "Philadelphia: Henry Carey Baird",
+        "author": "Eliza Leslie"
+      },
+      "author_attribution_status_suggested": "catalogue",
+      "first_published_stated": "1837 (first copyright entry printed in the book)",
+      "digitised_on": "2019-07-31",
+      "author_dates_source": "Project Gutenberg catalogue: Leslie, Eliza, 1787–1858",
+      "rationale": "Title page of the transcribed copy: \"Forty-ninth edition … 1853\". (The demo data said 1851 — the date of the author’s preface.)",
+      "evidence": [
+        {
+          "file": "pg60025.rdf",
+          "kind": "catalogue_record",
+          "claim": "author",
+          "url": "https://www.gutenberg.org/ebooks/60025.rdf",
+          "retrieved_at": "2026-12-15",
+          "sha256": "fa8047de33e55dd21b1c57235fe64c1be52ed70196878f51e12abab994af4380"
+        },
+        {
+          "file": "pg60025_titlepage.txt",
+          "kind": "title_page_text",
+          "claim": "edition_year",
+          "url": "https://www.gutenberg.org/ebooks/60025",
+          "retrieved_at": "2026-12-15",
+          "note": "Header and first 150 lines after the start marker of the plain-text transcription. SHA-256 of the full transcription file checked in V3: db57419358fb4977ae8b55c9547f6bb56aa371f76f4364e7ffca12227471fbfa",
+          "sha256": "dbd689853a63383788e9d67e5a0d4655d3e4d8c56bcaf0662fb71905b01d0d23"
+        }
+      ]
+    },
+    {
+      "legacy_key": "ye-old-american|The Virginia Housewife; Or, Methodical Cook",
+      "v3_edition_status": "verified",
+      "proposals": {
+        "edition_year": "1860",
+        "title_full": "The Virginia Housewife; Or, Methodical Cook",
+        "publisher": null,
+        "author": "Mary Randolph"
+      },
+      "author_attribution_status_suggested": "catalogue",
+      "first_published_stated": null,
+      "digitised_on": "2004-06-01",
+      "author_dates_source": "Project Gutenberg catalogue: Randolph, Mary, 1762–1828",
+      "rationale": "Title page of the transcribed copy: \"1860\". (The demo data said 1824 — the first edition. This edition appeared after the author’s death in 1828.)",
+      "evidence": [
+        {
+          "file": "pg12519.rdf",
+          "kind": "catalogue_record",
+          "claim": "author",
+          "url": "https://www.gutenberg.org/ebooks/12519.rdf",
+          "retrieved_at": "2026-12-15",
+          "sha256": "6bc5e05feafec2c36e0f5a5bdd810b727df5075f7e38c2dadd9ff4524f7dab61"
+        },
+        {
+          "file": "pg12519_titlepage.txt",
+          "kind": "title_page_text",
+          "claim": "edition_year",
+          "url": "https://www.gutenberg.org/ebooks/12519",
+          "retrieved_at": "2026-12-15",
+          "note": "Header and first 150 lines after the start marker of the plain-text transcription. SHA-256 of the full transcription file checked in V3: ff89d8889f7ea3fb0ff98fc562d86b06e3108026d254cf1613d4cf73cb8ab2a1",
+          "sha256": "d5f87d507a4c66a62a9c64cdc1cbb33d77450f2cded9e265c1f3c236c0a0de55"
+        }
+      ]
+    }
+  ]
+}

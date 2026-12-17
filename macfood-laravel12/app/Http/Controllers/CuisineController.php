@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cuisine;
+use App\Models\PublicationPermission;
 use Illuminate\View\View;
 
 class CuisineController extends Controller
@@ -12,7 +13,7 @@ class CuisineController extends Controller
         return view('taxonomy.index', [
             'title' => 'Cuisines',
             'intro' => 'Browse recipes by cooking tradition.',
-            'items' => Cuisine::withCount(['recipes' => fn ($query) => $query->published()])->orderBy('name')->get(),
+            'items' => Cuisine::withCount(['recipes' => fn ($query) => $query->visibleOnSite(PublicationPermission::SCOPE_LISTING)])->orderBy('name')->get(),
             'route' => 'cuisines.show',
         ]);
     }
@@ -26,7 +27,7 @@ class CuisineController extends Controller
             'backRoute' => 'cuisines.index',
             'backLabel' => 'All cuisines',
             'recipes' => $cuisine->recipes()
-                ->published()
+                ->visibleOnSite(PublicationPermission::SCOPE_LISTING)
                 ->select(['id', 'title', 'slug', 'category_id', 'cuisine_id', 'status'])
                 ->with(['category:id,name,slug', 'cuisine:id,name,slug'])
                 ->orderBy('title')

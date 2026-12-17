@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\ArchiveRecipe;
+use App\Models\PublicationPermission;
+use Tests\Concerns\GrantsPublication;
 use Tests\Concerns\ResetsDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -14,6 +16,7 @@ use Tests\TestCase;
  */
 class ArchiveListingTest extends TestCase
 {
+    use GrantsPublication;
     use ResetsDatabase;
 
     private int $batchId;
@@ -33,7 +36,7 @@ class ArchiveListingTest extends TestCase
      */
     private function insertRecipe(string $collection, string $slug, string $title, string $status = ArchiveRecipe::STATUS_PUBLISHED, array $overrides = []): int
     {
-        return DB::table('archive_recipes')->insertGetId(array_merge([
+        $id = DB::table('archive_recipes')->insertGetId(array_merge([
             'batch_id' => $this->batchId,
             'collection' => $collection,
             'source_slug' => $slug,
@@ -61,6 +64,14 @@ class ArchiveListingTest extends TestCase
             'created_at' => now(),
             'updated_at' => now(),
         ], $overrides));
+
+        // "Published" in these tests means visible: a person cleared the rights
+        // and granted publication (stage 2 gate).
+        if (($overrides['status'] ?? $status) === ArchiveRecipe::STATUS_PUBLISHED) {
+            $this->makeVisible(PublicationPermission::TYPE_ARCHIVE_RECIPE, $id);
+        }
+
+        return $id;
     }
 
     public function test_index_with_only_drafts_shows_no_collection_and_is_noindex(): void
@@ -109,8 +120,11 @@ class ArchiveListingTest extends TestCase
             ->assertSee('2 recipes from old cookbooks')
             ->assertSeeInOrder(['Apple Pie', 'To Make Wafers'])
             ->assertSee('href="'.route('archive-recipes.show', ['ye-old-american', 'apple-pie']).'"', false)
-            ->assertSee("Miss Leslie&#039;s Complete Cookery · Eliza Leslie", false)
-            ->assertSee('1851')
+            // Stage 2: the book comes from the bibliographic source; the legacy
+            // source_year / source_author columns are never shown.
+            ->assertSee('A Test Cookery Book')
+            ->assertDontSee('1851')
+            ->assertDontSee('Eliza Leslie')
             ->assertDontSee('Draft Cake')
             ->assertDontSee('draft-cake')
             ->assertDontSee('Gumbo');

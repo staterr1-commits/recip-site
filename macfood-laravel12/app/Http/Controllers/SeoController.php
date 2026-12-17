@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Cuisine;
+use App\Models\PublicationPermission;
 use App\Models\Recipe;
 use Illuminate\Http\Response;
 
@@ -27,8 +28,9 @@ class SeoController extends Controller
         foreach (Cuisine::orderBy('name')->get(['slug', 'updated_at']) as $cuisine) {
             $urls->push(['loc' => route('cuisines.show', $cuisine), 'lastmod' => $cuisine->updated_at, 'priority' => '0.7']);
         }
-        // Only published recipes; drafts (all imported recipes for now) are never listed.
-        Recipe::published()->orderBy('id')->select(['id', 'slug', 'updated_at'])
+        // Only recipes the publication gate allows in the sitemap; drafts and
+        // anything without a granted permission and cleared rights are never listed.
+        Recipe::query()->visibleOnSite(PublicationPermission::SCOPE_SITEMAP)->orderBy('id')->select(['id', 'slug', 'updated_at'])
             ->chunk(1000, function ($recipes) use ($urls) {
                 foreach ($recipes as $recipe) {
                     $urls->push(['loc' => route('recipes.show', $recipe), 'lastmod' => $recipe->updated_at, 'priority' => '0.6']);

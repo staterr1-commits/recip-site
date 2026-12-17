@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Cuisine;
+use App\Models\PublicationPermission;
 use App\Models\Recipe;
 use App\Support\Search\RecipeSearch;
 use Illuminate\Http\Request;
@@ -37,7 +38,7 @@ class RecipeController extends Controller
             'activeCategory' => $category,
             'activeCuisine' => $cuisine,
             'categories' => Category::orderBy('name')->get(),
-            'cuisines' => Cuisine::withCount(['recipes' => fn ($query) => $query->published()])->orderByDesc('recipes_count')->orderBy('name')->limit(12)->get(),
+            'cuisines' => Cuisine::withCount(['recipes' => fn ($query) => $query->visibleOnSite(PublicationPermission::SCOPE_LISTING)])->orderByDesc('recipes_count')->orderBy('name')->limit(12)->get(),
             'isFiltered' => $q !== '' || $category || $cuisine,
         ]);
     }
@@ -83,8 +84,9 @@ class RecipeController extends Controller
 
     public function show(Recipe $recipe): View
     {
-        // Drafts are hidden from visitors: answer exactly as for a missing recipe.
-        abort_unless($recipe->isPublished(), 404);
+        // Anything the publication gate refuses (drafts, no permission, rights
+        // not cleared...) answers exactly as a missing recipe.
+        abort_unless($recipe->isVisibleOnSite(PublicationPermission::SCOPE_WEB_PAGE), 404);
 
         $recipe->load(['category', 'cuisine', 'ingredients']);
 
@@ -98,13 +100,13 @@ class RecipeController extends Controller
     }
 
     /**
-     * Base query for recipe cards: published recipes only, with just the
-     * columns a card needs.
+     * Base query for recipe cards: recipes the publication gate allows in
+     * listings, with just the columns a card needs.
      */
     private function listing()
     {
         return Recipe::query()
-            ->published()
+            ->visibleOnSite(PublicationPermission::SCOPE_LISTING)
             ->select(['id', 'title', 'slug', 'category_id', 'cuisine_id', 'status'])
             ->with(['category:id,name,slug', 'cuisine:id,name,slug'])
             ->orderBy('title');

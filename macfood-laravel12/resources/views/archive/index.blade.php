@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Historical recipes')
-@section('description', 'Historical recipes from old cookbooks, grouped by collection. Every recipe credits the original book, its author and year.')
+@section('description', 'Historical recipes from old cookbooks, grouped by collection. Every recipe credits the book it comes from.')
 @if ($collections->isEmpty())
     @section('robots', 'noindex,follow')
 @endif
@@ -14,7 +14,7 @@
             <span class="text-stone-700">Historical recipes</span>
         </nav>
         <h1 class="mt-3 text-3xl font-bold text-stone-900">Historical recipes</h1>
-        <p class="mt-2 max-w-3xl text-stone-600">Recipes from old cookbooks, grouped by collection. Every recipe names the original book, its author and year, and keeps the title as it was printed.</p>
+        <p class="mt-2 max-w-3xl text-stone-600">Recipes from old cookbooks, grouped by collection. Every recipe names the book it comes from and keeps the title as it was printed. A year or an author is shown only once it has been checked.</p>
 
         @if ($collections->isEmpty())
             <p class="mt-8 rounded-lg border border-dashed border-stone-300 bg-white p-8 text-center text-stone-500">Historical recipes are being prepared and will appear here soon.</p>

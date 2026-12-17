@@ -1,0 +1,123 @@
+{
+    "manifest": "REDACTION_MANIFEST.r1.json",
+    "status": "Released manifest. Never edited: a new rule gives a new manifest file.",
+    "rule_version": "r1",
+    "rule_sha256": "112ae96538e86a8b18620019af408c59845472599f8b55ac4b36ee18281f0ee0",
+    "evidence_dir": "attribution_evidence/v3_2026-12-15",
+    "original_location": "outside Git: MACFOOD full backup 2026-12-15 and evidence originals archive EVIDENCE_ORIGINALS_v3_2026-12-15",
+    "entries": [
+        {
+            "original_file": "ia_b21505524.json",
+            "original_sha256": "21f5584cdbbe65093fbacce01e823255253d1b14b559ff2aeab39e149fcb6c13",
+            "redacted_file": "ia_b21505524.r1.redacted.json",
+            "redacted_sha256": "16009beaaa3089bc7ccd75905159c730f7736e54c2fd0a7c9f9b1b7df62b97a9",
+            "rule_version": "r1",
+            "redacted_keys": [
+                "result.updater",
+                "result.uploader",
+                "result.operator",
+                "result.republisher",
+                "result.republisher_operator"
+            ],
+            "redacted_fragments": [],
+            "rule_sha256": "112ae96538e86a8b18620019af408c59845472599f8b55ac4b36ee18281f0ee0"
+        },
+        {
+            "original_file": "ia_b21527830.json",
+            "original_sha256": "23cd13e05204ecff2ccf690dcf14d52b12fd85ace7f5901434c4d6a2cac860a0",
+            "redacted_file": "ia_b21527830.r1.redacted.json",
+            "redacted_sha256": "3bda3e2648436f71138420bddf2943e4046a2d362389ff66775e81be0edd3f27",
+            "rule_version": "r1",
+            "redacted_keys": [
+                "result.updater",
+                "result.uploader",
+                "result.operator",
+                "result.republisher",
+                "result.republisher_operator"
+            ],
+            "redacted_fragments": [],
+            "rule_sha256": "112ae96538e86a8b18620019af408c59845472599f8b55ac4b36ee18281f0ee0"
+        },
+        {
+            "original_file": "ia_b22021371.json",
+            "original_sha256": "f3a392034ffab502d0ee928d8b9a47e898a95d829723469531219d5d548ce32d",
+            "redacted_file": "ia_b22021371.r1.redacted.json",
+            "redacted_sha256": "cbf1d57c658da3192e02f0fc2a5232c03362355cce947c68808fb24f73db4e26",
+            "rule_version": "r1",
+            "redacted_keys": [
+                "result.updater",
+                "result.uploader",
+                "result.scanner",
+                "result.operator"
+            ],
+            "redacted_fragments": [],
+            "rule_sha256": "112ae96538e86a8b18620019af408c59845472599f8b55ac4b36ee18281f0ee0"
+        },
+        {
+            "original_file": "ia_b2807967x.json",
+            "original_sha256": "ac9791234ddd30ea699efd3a2a35b7ce00a6aac60489466b6f7d7809a76fdfdf",
+            "redacted_file": "ia_b2807967x.r1.redacted.json",
+            "redacted_sha256": "aa9e0e49d2800f6cd40b306a09c582ac0780f77981756a0d48048c97abd1f51f",
+            "rule_version": "r1",
+            "redacted_keys": [
+                "result.updater",
+                "result.uploader",
+                "result.operator",
+                "result.curation",
+                "result.republisher_operator"
+            ],
+            "redacted_fragments": [],
+            "rule_sha256": "112ae96538e86a8b18620019af408c59845472599f8b55ac4b36ee18281f0ee0"
+        },
+        {
+            "original_file": "ia_culinaryjottings00kenn.json",
+            "original_sha256": "7b1f1330f359f3f345d653b604d10315e9c8da210a20f6b4640bc7c2c9aab7f7",
+            "redacted_file": "ia_culinaryjottings00kenn.r1.redacted.json",
+            "redacted_sha256": "27c53e5723d1393e751ad8954dfc7432ad39588121f11a969f59e1566bcf3ff2",
+            "rule_version": "r1",
+            "redacted_keys": [
+                "result.copyright-evidence-operator",
+                "result.updater",
+                "result.uploader",
+                "result.operator",
+                "result.curation"
+            ],
+            "redacted_fragments": [
+                "result.copyright-evidence"
+            ],
+            "rule_sha256": "112ae96538e86a8b18620019af408c59845472599f8b55ac4b36ee18281f0ee0"
+        },
+        {
+            "original_file": "ia_indiancookeryboo00unse.json",
+            "original_sha256": "dd57ee9f53efa0f6b68cfccb30547c4ad9388a68402dd8e3a0c0017391805855",
+            "redacted_file": "ia_indiancookeryboo00unse.r1.redacted.json",
+            "redacted_sha256": "5438aac35e2a75a34b5a3010be25a9c2d47e858655e91d298cbb17534b0b9874",
+            "rule_version": "r1",
+            "redacted_keys": [
+                "result.updater",
+                "result.uploader",
+                "result.operator",
+                "result.republisher",
+                "result.curation",
+                "result.republisher_operator"
+            ],
+            "redacted_fragments": [],
+            "rule_sha256": "112ae96538e86a8b18620019af408c59845472599f8b55ac4b36ee18281f0ee0"
+        },
+        {
+            "original_file": "ia_lacuisinecreolec00hear.json",
+            "original_sha256": "667c722da3f22b0281ba3805b927a2cab5014f1da455ec82359f966d63b8db4f",
+            "redacted_file": "ia_lacuisinecreolec00hear.r1.redacted.json",
+            "redacted_sha256": "7ec462423e5ca680ed73a4cb57802c18c521960e8bc87428bfec0d648117dc8f",
+            "rule_version": "r1",
+            "redacted_keys": [
+                "result.updater",
+                "result.uploader",
+                "result.operator",
+                "result.republisher_operator"
+            ],
+            "redacted_fragments": [],
+            "rule_sha256": "112ae96538e86a8b18620019af408c59845472599f8b55ac4b36ee18281f0ee0"
+        }
+    ]
+}

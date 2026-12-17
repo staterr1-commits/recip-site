@@ -3,16 +3,21 @@
 namespace Tests\Feature;
 
 use App\Models\ArchiveRecipe;
+use App\Models\BibliographicSource;
+use App\Models\PublicationPermission;
+use Tests\Concerns\GrantsPublication;
 use Tests\Concerns\ResetsDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
- * The historical (open-recipe-archive) recipe page: only published records
- * have a page, the source is always credited, and nothing is written.
+ * The historical (open-recipe-archive) recipe page: only records the
+ * publication gate allows have a page, the source is credited from its
+ * bibliographic record (never from the legacy columns), and nothing is written.
  */
 class ArchiveRecipePageTest extends TestCase
 {
+    use GrantsPublication;
     use ResetsDatabase;
 
     private const URL = '/historical-recipes/ye-old-american/a-baked-apple-pudding';
@@ -33,11 +38,11 @@ class ArchiveRecipePageTest extends TestCase
      * Inserted with the query builder on purpose: the model itself can only
      * ever save drafts, and publishing is not part of this feature.
      */
-    private function insertRecipe(array $overrides = []): int
+    private function insertRecipe(array $overrides = [], ?BibliographicSource $source = null): int
     {
         $slug = $overrides['source_slug'] ?? 'a-baked-apple-pudding';
 
-        return DB::table('archive_recipes')->insertGetId(array_merge([
+        $id = DB::table('archive_recipes')->insertGetId(array_merge([
             'batch_id' => $this->batchId,
             'collection' => 'ye-old-american',
             'source_slug' => $slug,
@@ -65,7 +70,30 @@ class ArchiveRecipePageTest extends TestCase
             'created_at' => now(),
             'updated_at' => now(),
         ], $overrides));
+
+        if (($overrides['status'] ?? ArchiveRecipe::STATUS_PUBLISHED) === ArchiveRecipe::STATUS_PUBLISHED) {
+            $this->makeVisible(PublicationPermission::TYPE_ARCHIVE_RECIPE, $id, $source ?? $this->leslieSource());
+        }
+
+        return $id;
     }
+
+    /**
+     * The edition checked in V3: year 1853 and author verified by a person.
+     * The legacy source_year of the rows (1851) must never appear.
+     */
+    private function leslieSource(): BibliographicSource
+    {
+        return $this->leslie ??= $this->makeSource([
+            'title' => "Miss Leslie's Complete Cookery",
+            'year' => 1853,
+            'authors' => [['Eliza Leslie', 'catalogue']],
+            'link' => 'https://www.gutenberg.org/ebooks/60025',
+            'layer' => 'arranged into an ingredient list and numbered steps by open-recipe-archive',
+        ]);
+    }
+
+    private ?BibliographicSource $leslie = null;
 
     public function test_published_record_shows_full_recipe_page(): void
     {
@@ -75,7 +103,8 @@ class ArchiveRecipePageTest extends TestCase
             ->assertOk()
             ->assertSee('<h1', false)
             ->assertSee('A Baked Apple Pudding')
-            ->assertSee('Historical recipe · 1851')
+            ->assertSee('Historical recipe · 1853')
+            ->assertDontSee('1851')
             ->assertSee('Early American')
             ->assertSee('3 ingredients')
             ->assertSee('3 steps')
@@ -91,27 +120,34 @@ class ArchiveRecipePageTest extends TestCase
 
         $this->get(self::URL)
             ->assertOk()
-            ->assertSeeInOrder(['Source', 'Book', "Miss Leslie's Complete Cookery", 'Author', 'Eliza Leslie', 'Published', '1851', 'Original'])
+            ->assertSeeInOrder(['Source', 'Book', "Miss Leslie's Complete Cookery", 'Author', 'Eliza Leslie', 'Edition year', '1853', 'Source copy'])
             ->assertSee('href="https://www.gutenberg.org/ebooks/60025"', false)
-            ->assertSee('Read the original book on Project Gutenberg')
-            ->assertSee('The original book is in the public domain.')
+            ->assertSee('Read the source copy on Project Gutenberg')
+            ->assertDontSee('public domain')
+            ->assertDontSee('1851')
             ->assertSee('open-recipe-archive')
+            ->assertSeeInOrder(['Rights review', 'Original text', 'US', 'cleared'])
             ->assertSee('A note on historical recipes');
     }
 
     public function test_internet_archive_link_and_anonymous_book(): void
     {
+        $source = $this->makeSource(['title' => 'The Indian Cookery Book', 'link' => 'https://archive.org/details/indiancookeryboo00unse']);
+        $source->forceFill(['digital_copy_provider' => 'Internet Archive'])->save();
         $this->insertRecipe([
             'collection' => 'indian-kitchen', 'source_slug' => 'kedgeree', 'title' => 'Kedgeree', 'title_original' => 'Kedgeree',
-            'source_author' => null, 'source_title' => 'The Indian Cookery Book', 'source_year' => '1880',
+            'source_author' => 'Legacy Author', 'source_title' => 'The Indian Cookery Book', 'source_year' => '1880',
             'source_url' => 'https://archive.org/details/indiancookeryboo00unse',
-        ]);
+        ], $source);
 
         $this->get('/historical-recipes/indian-kitchen/kedgeree')
             ->assertOk()
             ->assertSee('Anglo-Indian')
-            ->assertSee('Not named in the book')
-            ->assertSee('Read the original book on Internet Archive')
+            ->assertSee('The Indian Cookery Book')
+            ->assertSee('Read the source copy on Internet Archive')
+            ->assertSee('The year of this edition has not been confirmed.')
+            ->assertDontSee('Legacy Author')
+            ->assertDontSee('1880')
             ->assertDontSee(' by ,', false);
     }
 
@@ -129,8 +165,10 @@ class ArchiveRecipePageTest extends TestCase
         $this->assertCount(3, $data['recipeInstructions']);
         $this->assertSame('Book', $data['isBasedOn']['@type']);
         $this->assertSame("Miss Leslie's Complete Cookery", $data['isBasedOn']['name']);
-        $this->assertSame('1851', $data['isBasedOn']['datePublished']);
+        $this->assertSame('1853', $data['isBasedOn']['datePublished']);
         $this->assertSame('Eliza Leslie', $data['author']['name']);
+        $this->assertArrayNotHasKey('license', $data);
+        $this->assertStringNotContainsString('1851', json_encode($data));
     }
 
     public function test_draft_record_has_no_page(): void
@@ -173,11 +211,12 @@ class ArchiveRecipePageTest extends TestCase
 
     public function test_unsafe_source_url_is_not_linked(): void
     {
-        $this->insertRecipe(['source_url' => 'javascript:alert(1)']);
+        $source = $this->makeSource(['link' => 'javascript:alert(1)']);
+        $this->insertRecipe(['source_url' => 'javascript:alert(1)'], $source);
 
         $this->get(self::URL)->assertOk()
             ->assertDontSee('javascript:alert(1)', false)
-            ->assertDontSee('Read the original book');
+            ->assertDontSee('Read the source copy');
     }
 
     public function test_viewing_the_page_writes_nothing(): void

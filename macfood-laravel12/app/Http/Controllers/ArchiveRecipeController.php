@@ -3,13 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Models\ArchiveRecipe;
+use App\Models\PublicationPermission;
+use App\Support\Publication\PublicationGate;
 use Illuminate\View\View;
 
 class ArchiveRecipeController extends Controller
 {
     /**
-     * All historical collections that have at least one published recipe.
-     * Drafts are not counted, so a collection made only of drafts is not shown.
+     * All historical collections that have at least one recipe the publication
+     * gate allows in listings. Nothing else is counted, so a collection made
+     * only of drafts (or of unpermitted recipes) is not shown.
      */
     public function index(): View
     {
@@ -23,7 +26,7 @@ class ArchiveRecipeController extends Controller
 
         $collections = ($names === [] ? collect() : ArchiveRecipe::query()
             ->whereIn('collection', $names)
-            ->published()
+            ->visibleOnSite(PublicationPermission::SCOPE_LISTING)
             ->select('collection')
             ->selectRaw('count(*) as recipes_count')
             ->groupBy('collection')
@@ -53,9 +56,10 @@ class ArchiveRecipeController extends Controller
     public function collection(string $collection): View
     {
         $recipes = ArchiveRecipe::query()
-            ->published()
+            ->visibleOnSite(PublicationPermission::SCOPE_LISTING)
             ->where('collection', $collection)
-            ->select(ArchiveRecipe::LISTING_COLUMNS)
+            ->select(array_map(fn ($c) => 'archive_recipes.'.$c, ArchiveRecipe::LISTING_COLUMNS))
+            ->with('bibliographicSource')
             ->orderBy('title')
             ->orderBy('id')
             ->paginate(config('macfood.per_page'));
@@ -70,16 +74,20 @@ class ArchiveRecipeController extends Controller
     }
 
     /**
-     * A historical recipe page. Only published records have a page; a draft
-     * answers exactly like a recipe that does not exist.
+     * A historical recipe page. Only records the publication gate allows have
+     * a page; anything else answers exactly like a recipe that does not exist.
      */
-    public function show(string $collection, string $slug): View
+    public function show(string $collection, string $slug, PublicationGate $gate): View
     {
         $recipe = ArchiveRecipe::query()
-            ->published()
+            ->visibleOnSite(PublicationPermission::SCOPE_WEB_PAGE)
             ->where('collection', $collection)
             ->where('source_slug', $slug)
+            ->with(['bibliographicSource.contributors.person'])
             ->firstOrFail();
+
+        // Checked again record by record (same rule as the query).
+        abort_unless($gate->evaluate($recipe, PublicationPermission::SCOPE_WEB_PAGE)->allowed, 404);
 
         return view('archive.show', ['recipe' => $recipe]);
     }

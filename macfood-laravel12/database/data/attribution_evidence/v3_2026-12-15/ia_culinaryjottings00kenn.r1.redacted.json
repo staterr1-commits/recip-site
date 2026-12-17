@@ -1,0 +1,80 @@
+{
+    "_macfood_redaction": {
+        "status": "REDACTED COPY — NOT THE ORIGINAL archive.org RECORD",
+        "original_file": "ia_culinaryjottings00kenn.json",
+        "original_sha256": "7b1f1330f359f3f345d653b604d10315e9c8da210a20f6b4640bc7c2c9aab7f7",
+        "redacted_keys": [
+            "result.copyright-evidence-operator",
+            "result.updater",
+            "result.uploader",
+            "result.operator",
+            "result.curation"
+        ],
+        "redacted_fragments": [
+            "result.copyright-evidence"
+        ],
+        "rule_version": "r1",
+        "rule_sha256": "112ae96538e86a8b18620019af408c59845472599f8b55ac4b36ee18281f0ee0",
+        "original_location": "outside Git: MACFOOD full backup 2026-12-15 and evidence originals archive EVIDENCE_ORIGINALS_v3_2026-12-15"
+    },
+    "result": {
+        "title": "Culinary jottings : a treatise in thirty chapters on reformed cookery for Anglo-Indian rites ...",
+        "creator": "Kenney-Herbert, A. R. (Arthur Robert), 1840-1916",
+        "subject": [
+            "Cookery",
+            "cbk"
+        ],
+        "publisher": "Madras : Higginbotham and Co.",
+        "date": "1885",
+        "language": "eng",
+        "copyright-evidence-operator": "[REDACTED-r1]",
+        "possible-copyright-status": "NOT_IN_COPYRIGHT",
+        "copyright-region": "US",
+        "copyright-evidence": "Evidence reported by [REDACTED-r1] for item culinaryjottings00kenn on October 12, 2007: no visible notice of copyright; stated date is 1885.",
+        "copyright-evidence-date": "20071012125313",
+        "sponsor": "MSN",
+        "contributor": "New York Public Library",
+        "scanningcenter": "nyc",
+        "mediatype": "texts",
+        "call_number": "b5140514",
+        "updatedate": "2007-10-12 12:53:18",
+        "updater": "[REDACTED-r1]",
+        "identifier": "culinaryjottings00kenn",
+        "uploader": "[REDACTED-r1]",
+        "addeddate": "2007-10-12 12:53:20",
+        "publicdate": "2007-10-12 12:53:24",
+        "imagecount": "578",
+        "ppi": "500",
+        "camera": "Canon 5D",
+        "operator": "[REDACTED-r1]",
+        "scanner": "nycs2",
+        "scandate": "20071016000235",
+        "identifier-access": "http://www.archive.org/details/culinaryjottings00kenn",
+        "identifier-ark": "ark:/13960/t00002q7d",
+        "bookplateleaf": "0005",
+        "notes": "Tight margins and faded pages.",
+        "curation": "[REDACTED-r1]",
+        "sponsordate": "20071031",
+        "filesxml": [
+            "Tue Aug 18 16:28:01 UTC 2009",
+            "Wed Dec 23 22:25:05 UTC 2020"
+        ],
+        "foldoutcount": "0",
+        "ocr": "ABBYY FineReader 8.0",
+        "repub_state": "4",
+        "collection": [
+            "newyorkpubliclibrary",
+            "americana"
+        ],
+        "backup_location": "ia903601_10",
+        "openlibrary_edition": "OL7206502M",
+        "openlibrary_work": "OL5229581W",
+        "external-identifier": "urn:oclc:record:1027604388",
+        "ocr_module_version": "0.0.14",
+        "ocr_converted": "abbyy-to-hocr 1.1.11",
+        "page_number_confidence": "100",
+        "description": "x, [2], 533 p. ; 20 cm",
+        "page_number_module_version": "1.0.5",
+        "pdf_module_version": "0.0.23"
+    }
+}

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\PublicationPermission;
 use Illuminate\View\View;
 
 class CategoryController extends Controller
@@ -12,7 +13,7 @@ class CategoryController extends Controller
         return view('taxonomy.index', [
             'title' => 'Categories',
             'intro' => 'Browse recipes by type of dish.',
-            'items' => Category::withCount(['recipes' => fn ($query) => $query->published()])->orderBy('name')->get(),
+            'items' => Category::withCount(['recipes' => fn ($query) => $query->visibleOnSite(PublicationPermission::SCOPE_LISTING)])->orderBy('name')->get(),
             'route' => 'categories.show',
         ]);
     }
@@ -26,7 +27,7 @@ class CategoryController extends Controller
             'backRoute' => 'categories.index',
             'backLabel' => 'All categories',
             'recipes' => $category->recipes()
-                ->published()
+                ->visibleOnSite(PublicationPermission::SCOPE_LISTING)
                 ->select(['id', 'title', 'slug', 'category_id', 'cuisine_id', 'status'])
                 ->with(['category:id,name,slug', 'cuisine:id,name,slug'])
                 ->orderBy('title')

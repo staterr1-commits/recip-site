@@ -5,9 +5,11 @@ namespace Tests\Feature;
 use App\Models\ArchiveRecipe;
 use App\Models\Category;
 use App\Models\Cuisine;
+use App\Models\PublicationPermission;
 use App\Models\Recipe;
 use App\Support\Search\RecipeSearch;
 use Illuminate\Support\Facades\DB;
+use Tests\Concerns\GrantsPublication;
 use Tests\Concerns\ResetsDatabase;
 use Tests\TestCase;
 
@@ -18,6 +20,7 @@ use Tests\TestCase;
  */
 class UnifiedSearchTest extends TestCase
 {
+    use GrantsPublication;
     use ResetsDatabase;
 
     private const DRAFTS = ['Secret Apple Tart', 'Hidden Apple Pudding', 'Draft Shepherds Pie'];
@@ -65,17 +68,20 @@ class UnifiedSearchTest extends TestCase
 
     private function recipe(string $title, string $category, string $cuisine, string $ingredients, string $status = Recipe::STATUS_PUBLISHED, string $locale = 'en'): void
     {
-        Recipe::create([
+        $recipe = Recipe::create([
             'title' => $title, 'slug' => \Illuminate\Support\Str::slug($title.'-'.$locale),
             'category_id' => $this->categories[$category]->id, 'cuisine_id' => $this->cuisines[$cuisine]->id,
             'ingredients_raw' => $ingredients, 'instructions' => 'Mix and cook.', 'status' => $status, 'locale' => $locale,
         ]);
+        if ($status === Recipe::STATUS_PUBLISHED) {
+            $this->makeVisible(PublicationPermission::TYPE_RECIPE, $recipe->id);
+        }
     }
 
     /** Query builder on purpose: the model itself can only save drafts. */
     private function archive(string $collection, string $slug, string $title, string $year, string $ingredients, string $status = ArchiveRecipe::STATUS_PUBLISHED): void
     {
-        DB::table('archive_recipes')->insert([
+        $id = DB::table('archive_recipes')->insertGetId([
             'batch_id' => $this->batchId, 'collection' => $collection, 'source_slug' => $slug,
             'md_path' => "collections/{$collection}/recipes/{$slug}.md", 'jsonl_line' => 1, 'record_sha256' => hash('sha256', $collection.$slug),
             'quality_flags' => '[]', 'needs_review' => false, 'title' => $title, 'title_original' => $title,
@@ -86,6 +92,9 @@ class UnifiedSearchTest extends TestCase
             'rights_basis_us' => 'x', 'rights_basis_eu' => 'x', 'text_layer' => 'x', 'editor_credit' => 'x',
             'status' => $status, 'created_at' => now(), 'updated_at' => now(),
         ]);
+        if ($status === ArchiveRecipe::STATUS_PUBLISHED) {
+            $this->makeVisible(PublicationPermission::TYPE_ARCHIVE_RECIPE, $id);
+        }
     }
 
     /** @return list<string> titles of the results, in order */
@@ -116,7 +125,9 @@ class UnifiedSearchTest extends TestCase
             ->assertSee('Modern: 2 · Historical: 3')
             ->assertSee('Apple Pie')->assertSee('Pork Chops')
             ->assertSee('An Apple Pie')->assertSee('Apple Sherbet')->assertSee('Apple Fritters')
-            ->assertSee('Historical · 1796')
+            // Stage 2: the legacy source_year is never shown (the year is unverified).
+            ->assertSee('Historical')
+            ->assertDontSee('1796')
             ->assertSee('href="'.route('archive-recipes.show', ['ye-old-american', 'an-apple-pie']).'"', false)
             ->assertDontSee('Apfelkuchen');
         $this->assertNoDraft($response->getContent());
@@ -292,6 +303,9 @@ class UnifiedSearchTest extends TestCase
         }
         foreach (array_chunk($rows, 200) as $chunk) {
             DB::table('recipes')->insert($chunk);
+        }
+        foreach (DB::table('recipes')->where('slug', 'like', 'bulk-quince-jelly-%')->pluck('id') as $id) {
+            $this->makeVisible(PublicationPermission::TYPE_RECIPE, (int) $id);
         }
         $this->recipe('Draft Quince Jelly', 'Dessert', 'british', 'Quinces', Recipe::STATUS_DRAFT);
 

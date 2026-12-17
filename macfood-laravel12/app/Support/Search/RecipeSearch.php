@@ -5,6 +5,7 @@ namespace App\Support\Search;
 use App\Models\ArchiveRecipe;
 use App\Models\Category;
 use App\Models\Cuisine;
+use App\Models\PublicationPermission;
 use App\Models\Recipe;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -17,7 +18,8 @@ use Illuminate\Support\Facades\Schema;
  * One search over regular recipes (recipes) and historical recipes
  * (archive_recipes), without copying either table.
  *
- * - Only published records are searched, in both tables, whatever the filters.
+ * - Only records the publication gate allows in search are searched, in both
+ *   tables, whatever the filters (see PublicationGate).
  * - Only recipes in the page language are searched; historical recipes only
  *   take part in their own language (English).
  * - MariaDB/MySQL with the full-text indexes of the
@@ -110,7 +112,7 @@ class RecipeSearch
 
         $recipes = null;
         if ($type !== self::TYPE_HISTORICAL && $collection === null) {
-            $recipes = Recipe::query()->published()->where('recipes.locale', $locale)
+            $recipes = Recipe::query()->visibleOnSite(PublicationPermission::SCOPE_SEARCH)->where('recipes.locale', $locale)
                 ->when($category, fn (Builder $q) => $q->where('recipes.category_id', $category->id))
                 ->when($cuisine, fn (Builder $q) => $q->where('recipes.cuisine_id', $cuisine->id));
             $this->matches($recipes, 'recipes', self::RECIPE_TEXT, $terms, $prefix);
@@ -129,7 +131,7 @@ class RecipeSearch
                 $collections = $collections === null ? [$collection] : array_values(array_intersect($collections, [$collection]));
             }
             if ($collections !== []) {
-                $archive = ArchiveRecipe::query()->published()
+                $archive = ArchiveRecipe::query()->visibleOnSite(PublicationPermission::SCOPE_SEARCH)
                     ->when($collections !== null, fn (Builder $q) => $q->whereIn('archive_recipes.collection', $collections));
                 $this->matches($archive, 'archive_recipes', self::ARCHIVE_TEXT, $terms, $prefix);
             }
@@ -228,13 +230,14 @@ class RecipeSearch
     {
         $ids = fn (string $type) => $rows->where('type', $type)->pluck('id')->all();
 
-        // Published is checked again here: a page never shows a draft.
-        $recipes = Recipe::query()->published()->whereKey($ids('recipe'))
+        // The gate is applied again here: a page never shows what it refuses.
+        $recipes = Recipe::query()->visibleOnSite(PublicationPermission::SCOPE_SEARCH)->whereKey($ids('recipe'))
             ->select(['id', 'title', 'slug', 'category_id', 'cuisine_id', 'status', 'locale'])
             ->with(['category:id,name,slug', 'cuisine:id,name,slug'])
             ->get()->keyBy('id');
-        $archive = ArchiveRecipe::query()->published()->whereKey($ids('historical'))
-            ->select(ArchiveRecipe::LISTING_COLUMNS)
+        $archive = ArchiveRecipe::query()->visibleOnSite(PublicationPermission::SCOPE_SEARCH)->whereKey($ids('historical'))
+            ->select(array_map(fn ($c) => 'archive_recipes.'.$c, ArchiveRecipe::LISTING_COLUMNS))
+            ->with('bibliographicSource')
             ->get()->keyBy('id');
 
         return $rows->map(fn ($row) => $row->type === 'recipe' ? $recipes->get($row->id) : $archive->get($row->id))

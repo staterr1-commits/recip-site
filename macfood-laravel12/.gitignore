@@ -25,3 +25,14 @@ Thumbs.db
 
 # Local database dumps
 /*.sql
+
+# archive.org evidence originals: personal data of archive.org staff. Kept
+# outside Git (full backup 2026-12-15, EVIDENCE_ORIGINALS_v3_2026-12-15);
+# Git holds the redacted copies *.r1.redacted.json and REDACTION_MANIFEST.r1.json.
+/database/data/attribution_evidence/v3_2026-12-15/ia_b21505524.json
+/database/data/attribution_evidence/v3_2026-12-15/ia_b21527830.json
+/database/data/attribution_evidence/v3_2026-12-15/ia_b22021371.json
+/database/data/attribution_evidence/v3_2026-12-15/ia_b2807967x.json
+/database/data/attribution_evidence/v3_2026-12-15/ia_culinaryjottings00kenn.json
+/database/data/attribution_evidence/v3_2026-12-15/ia_indiancookeryboo00unse.json
+/database/data/attribution_evidence/v3_2026-12-15/ia_lacuisinecreolec00hear.json

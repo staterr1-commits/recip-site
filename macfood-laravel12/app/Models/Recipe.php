@@ -2,16 +2,30 @@
 
 namespace App\Models;
 
+use App\Support\Attribution\AttributionPresenter;
+use App\Support\Publication\PublicationGate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * "status" is the editorial state only (draft | in_review | published |
+ * withdrawn). Being published is not enough to be shown: PublicationGate also
+ * requires a granted publication permission, rights cleared by a person and
+ * integrity ok (scopeVisibleOnSite / isVisibleOnSite).
+ */
 class Recipe extends Model
 {
     public const STATUS_DRAFT = 'draft';
 
+    public const STATUS_IN_REVIEW = 'in_review';
+
     public const STATUS_PUBLISHED = 'published';
+
+    public const STATUS_WITHDRAWN = 'withdrawn';
+
+    public const ORIGIN_KINDS = ['modern', 'legacy_macfood', 'historical'];
 
     protected $fillable = [
         'legacy_id', 'external_id', 'source_name', 'source_url', 'license',
@@ -21,7 +35,34 @@ class Recipe extends Model
 
     protected function casts(): array
     {
-        return ['legacy_created_at' => 'datetime'];
+        return [
+            'legacy_created_at' => 'datetime',
+            'bibliographic_source_id' => 'integer',
+            'integrity_checked_at' => 'datetime',
+        ];
+    }
+
+    public function bibliographicSource(): BelongsTo
+    {
+        return $this->belongsTo(BibliographicSource::class, 'bibliographic_source_id');
+    }
+
+    public function attribution(): AttributionPresenter
+    {
+        return AttributionPresenter::for($this);
+    }
+
+    /**
+     * Recipes that visitors may see in the given scope (see PublicationGate).
+     */
+    public function scopeVisibleOnSite(Builder $query, string $scope): Builder
+    {
+        return PublicationGate::applyVisibility($query, $scope);
+    }
+
+    public function isVisibleOnSite(string $scope = PublicationPermission::SCOPE_WEB_PAGE): bool
+    {
+        return app(PublicationGate::class)->evaluate($this, $scope)->allowed;
     }
 
     public function category(): BelongsTo
@@ -40,8 +81,7 @@ class Recipe extends Model
     }
 
     /**
-     * Recipes that visitors may see. Drafts (all imported recipes until their
-     * content rights are confirmed) are never shown on the public site.
+     * Editorial state only. Not enough to be shown: use visibleOnSite().
      */
     public function scopePublished(Builder $query): Builder
     {
@@ -49,11 +89,11 @@ class Recipe extends Model
     }
 
     /**
-     * Recipes that search engines may index: the same set visitors may see.
+     * Recipes that search engines may index: the same set the sitemap lists.
      */
     public function scopeIndexable(Builder $query): Builder
     {
-        return $this->scopePublished($query);
+        return $this->scopeVisibleOnSite($query, PublicationPermission::SCOPE_SITEMAP);
     }
 
     /**
@@ -81,7 +121,7 @@ class Recipe extends Model
 
     public function isIndexable(): bool
     {
-        return $this->isPublished();
+        return $this->isVisibleOnSite(PublicationPermission::SCOPE_SITEMAP);
     }
 
     /**

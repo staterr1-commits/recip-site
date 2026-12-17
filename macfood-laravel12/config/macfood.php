@@ -46,4 +46,48 @@ return [
         'victorian-britain' => 'british',
         'ye-old-american' => 'united-states',
     ],
+
+    /*
+     * Stage 2 — publication gate. A recipe is shown only when, for every
+     * jurisdiction listed here, each present rights component of its source
+     * has a current "cleared" decision made by a person. Nothing is ever
+     * derived from dates. GLOBAL is not a shortcut: it counts only if listed.
+     */
+    'publication' => [
+        'required_jurisdictions' => ['US', 'EU'],
+
+        /*
+         * Required rights components per type of source (F1). Every component
+         * listed must exist for the source as a present rights component with
+         * a current "cleared" decision in every required jurisdiction; one
+         * that is missing or marked not present blocks publication.
+         *
+         *  - archive_print_original:    historical printed book in its original language
+         *                               (scan/transcription + open-recipe-archive layer);
+         *  - archive_print_translation: the same, when the book is a translation or adaptation;
+         *  - legacy_themealdb:          recipes imported into the legacy MacFood
+         *                               database from TheMealDB (text, images, data).
+         */
+        'component_profiles' => [
+            'archive_print_original' => [
+                'original_text', 'editorial_additions', 'notes', 'illustrations', 'digital_edition', 'metadata',
+            ],
+            'archive_print_translation' => [
+                'original_text', 'translation', 'editorial_additions', 'notes', 'illustrations', 'digital_edition', 'metadata',
+            ],
+            'legacy_themealdb' => [
+                'original_text', 'editorial_additions', 'illustrations', 'digital_edition', 'metadata',
+            ],
+        ],
+
+        /*
+         * Profile of each source, by bibliographic_sources.slug. A source not
+         * listed here has an unknown type and can never be published (F2).
+         * Assigning a profile is a person's decision about the source; archive
+         * books are deliberately not listed until that decision is made.
+         */
+        'source_profiles' => [
+            'themealdb-via-legacy-macfood' => 'legacy_themealdb',
+        ],
+    ],
 ];

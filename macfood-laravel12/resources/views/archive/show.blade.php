@@ -4,8 +4,10 @@
     $title = $recipe->displayTitle();
     $ingredients = $recipe->ingredientLines();
     $steps = $recipe->directionSteps();
-    $sourceLink = $recipe->sourceLink();
-    $sourceSite = $recipe->sourceSiteName();
+    $attribution = $recipe->attribution();
+    $year = $attribution->editionYearForDisplay();
+    $book = $attribution->titleForDisplay();
+    $author = $attribution->authorLine();
 @endphp
 
 @section('title', $title)
@@ -13,9 +15,11 @@
 @section('og_type', 'article')
 @section('canonical', $recipe->url())
 
-@push('head')
-    <script type="application/ld+json">{!! json_encode($recipe->toSchemaOrg(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
-@endpush
+@if ($recipe->allowsStructuredData())
+    @push('head')
+        <script type="application/ld+json">{!! json_encode($recipe->toSchemaOrg(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+    @endpush
+@endif
 
 @section('content')
     <article class="max-w-4xl mx-auto px-4 py-10">
@@ -30,11 +34,13 @@
         </nav>
 
         <header class="mt-4">
-            <p class="text-sm font-semibold uppercase tracking-wide text-amber-700">Historical recipe · {{ $recipe->source_year }}</p>
+            <p class="text-sm font-semibold uppercase tracking-wide text-amber-700">Historical recipe{{ $year ? ' · '.$year : '' }}</p>
             <h1 class="mt-1 text-3xl md:text-4xl font-bold text-stone-900">{{ $title }}</h1>
-            <p class="mt-2 text-stone-600">
-                From <cite class="font-medium not-italic text-stone-800">{{ $recipe->source_title }}</cite>{{ $recipe->source_author ? ' by '.$recipe->source_author : '' }}, {{ $recipe->source_year }}
-            </p>
+            @if ($book)
+                <p class="mt-2 text-stone-600">
+                    From <cite class="font-medium not-italic text-stone-800">{{ $book }}</cite>{{ $author ? (str_starts_with($author, 'attributed') ? ', ' : ' by ').$author : '' }}{{ $year ? ', '.$year : '' }}
+                </p>
+            @endif
             <div class="mt-3 flex flex-wrap gap-2 text-sm font-semibold">
                 <span class="rounded bg-amber-50 px-2.5 py-1 text-amber-800">{{ $recipe->collectionLabel() }}</span>
                 <span class="rounded bg-stone-100 px-2.5 py-1 text-stone-600">{{ count($ingredients) }} {{ \Illuminate\Support\Str::plural('ingredient', count($ingredients)) }}</span>
@@ -74,31 +80,12 @@
         <aside aria-labelledby="historical-note-heading" class="mt-10 rounded-xl border border-amber-200 bg-amber-50 p-5">
             <h2 id="historical-note-heading" class="font-bold text-amber-900">A note on historical recipes</h2>
             <p class="mt-2 text-sm leading-relaxed text-amber-900">
-                This recipe comes from a book published in {{ $recipe->source_year }}. Ingredients, measures, oven heats and cooking times
+                This recipe comes from an old cookbook. Ingredients, measures, oven heats and cooking times
                 follow the original and may differ from modern practice. Please follow current food-safety guidance when you cook it.
             </p>
         </aside>
 
-        <section aria-labelledby="source-heading" class="mt-6 rounded-xl border border-stone-200 bg-white p-5">
-            <h2 id="source-heading" class="text-lg font-bold text-stone-900">Source</h2>
-            <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-                <dt class="font-semibold text-stone-500">Book</dt>
-                <dd class="text-stone-900"><cite class="not-italic">{{ $recipe->source_title }}</cite></dd>
-                <dt class="font-semibold text-stone-500">Author</dt>
-                <dd class="text-stone-900">{{ $recipe->source_author ?: 'Not named in the book' }}</dd>
-                <dt class="font-semibold text-stone-500">Published</dt>
-                <dd class="text-stone-900">{{ $recipe->source_year }}</dd>
-                @if ($sourceLink)
-                    <dt class="font-semibold text-stone-500">Original</dt>
-                    <dd><a href="{{ $sourceLink }}" rel="noopener" class="font-medium text-orange-700 underline hover:text-orange-800">Read the original book on {{ $sourceSite }}</a></dd>
-                @endif
-            </dl>
-            <p class="mt-4 border-t border-stone-200 pt-4 text-sm leading-relaxed text-stone-600">
-                The original book is in the public domain. The recipe title is kept as in the book;
-                the text was arranged into an ingredient list and numbered steps by
-                <a href="https://github.com/AdamBouhmad/open-recipe-archive" rel="noopener" class="text-orange-700 underline hover:text-orange-800">open-recipe-archive</a>
-                (released under the Unlicense).
-            </p>
-        </section>
+        <x-attribution-block :attribution="$attribution" class="mt-6" />
+        <x-rights-block :attribution="$attribution" class="mt-6" />
     </article>
 @endsection

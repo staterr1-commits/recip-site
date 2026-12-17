@@ -15,6 +15,13 @@
 |
 */
 
+// LEGACY CLAIM (NOT A DECISION). The four strings below were written by the
+// import from dates in the archive data (source_year, an author's death year).
+// They are kept unchanged only so that the pilot import keeps writing exactly
+// the values already stored in archive_recipes. They are not a rights status: attribution:backfill
+// copies them into bibliographic_sources.legacy_values and rights_components.notes
+// marked "legacy claim, not a decision", and nothing displays them. Rights are
+// decided only by a person (rights_assessments, see RightsAssessor).
 $us = 'US: published before 1931 (source_year from archive data; scan not verified online)';
 $editorial = 'English original; restructured into ingredient list and numbered steps by open-recipe-archive';
 $e1 = 'EU: E1, published 1880 or earlier (source_year from archive data)';

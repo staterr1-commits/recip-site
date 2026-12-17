@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $label.' historical recipes'.($recipes->currentPage() > 1 ? ' – page '.$recipes->currentPage() : ''))
-@section('description', 'Browse '.number_format($recipes->total()).' '.$label.' historical recipes from old cookbooks on '.config('app.name').'. Each recipe credits the original book, author and year.')
+@section('description', 'Browse '.number_format($recipes->total()).' '.$label.' historical recipes from old cookbooks on '.config('app.name').'. Each recipe credits the book it comes from.')
 @section('canonical', url()->current().($recipes->currentPage() > 1 ? '?page='.$recipes->currentPage() : ''))
 
 @section('content')
@@ -18,11 +18,20 @@
 
         <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($recipes as $recipe)
+                @php
+                    $attribution = $recipe->attribution();
+                    $year = $attribution->editionYearForDisplay();
+                    $book = $attribution->titleForDisplay();
+                @endphp
                 <li>
                     <a href="{{ $recipe->url() }}" class="block h-full rounded-xl border border-stone-200 bg-white p-4 shadow-sm hover:shadow-md hover:border-amber-300 transition">
-                        <span class="block text-xs font-semibold uppercase tracking-wide text-amber-700">{{ $recipe->source_year }}</span>
+                        @if ($year)
+                            <span class="block text-xs font-semibold uppercase tracking-wide text-amber-700">{{ $year }}</span>
+                        @endif
                         <span class="mt-1 block font-semibold text-stone-900 break-words">{{ $recipe->displayTitle() }}</span>
-                        <span class="mt-1 block text-sm text-stone-500 break-words">{{ $recipe->source_title }}{{ $recipe->source_author ? ' · '.$recipe->source_author : '' }}</span>
+                        @if ($book)
+                            <span class="mt-1 block text-sm text-stone-500 break-words">{{ $book }}</span>
+                        @endif
                     </a>
                 </li>
             @endforeach

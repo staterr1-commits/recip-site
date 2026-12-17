@@ -4,12 +4,15 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Cuisine;
+use App\Models\PublicationPermission;
 use App\Models\Recipe;
+use Tests\Concerns\GrantsPublication;
 use Tests\Concerns\ResetsDatabase;
 use Tests\TestCase;
 
 class SitePagesTest extends TestCase
 {
+    use GrantsPublication;
     use ResetsDatabase;
 
     private function makeRecipe(array $overrides = []): Recipe
@@ -32,6 +35,11 @@ class SitePagesTest extends TestCase
             ['position' => 1, 'raw' => '150g — Prawns', 'quantity' => '150g', 'name' => 'Prawns'],
             ['position' => 2, 'raw' => 'Salt', 'quantity' => null, 'name' => 'Salt'],
         ]);
+        // "Published" here means visible: rights cleared and publication granted by a person.
+        if ($recipe->status === Recipe::STATUS_PUBLISHED) {
+            $this->makeVisible(PublicationPermission::TYPE_RECIPE, $recipe->id);
+            $recipe->refresh();
+        }
 
         return $recipe;
     }

@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Cuisine;
+use App\Models\PublicationPermission;
 use App\Models\Recipe;
 use App\Models\RecipeIngredient;
+use Tests\Concerns\GrantsPublication;
 use Tests\Concerns\ResetsDatabase;
 use Tests\TestCase;
 
@@ -15,6 +17,7 @@ use Tests\TestCase;
  */
 class DraftVisibilityTest extends TestCase
 {
+    use GrantsPublication;
     use ResetsDatabase;
 
     private const DRAFT_TITLE = 'Secret Draft Stew';
@@ -55,6 +58,11 @@ class DraftVisibilityTest extends TestCase
             'status' => $status,
         ]);
         $recipe->ingredients()->create(['position' => 1, 'raw' => "1 cup — {$ingredient}", 'quantity' => '1 cup', 'name' => $ingredient]);
+        // "Published" here means visible: rights cleared and publication granted by a person.
+        if ($recipe->status === Recipe::STATUS_PUBLISHED) {
+            $this->makeVisible(PublicationPermission::TYPE_RECIPE, $recipe->id);
+            $recipe->refresh();
+        }
 
         return $recipe;
     }

@@ -2,21 +2,41 @@
 
 namespace App\Models;
 
+use App\Support\Attribution\AttributionPresenter;
+use App\Support\Publication\PublicationGate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * A recipe from the open-recipe-archive pilot. Records are imported as
- * drafts and drafts are never shown on the site. The model cannot publish:
- * every save forces "draft" (see booted()). A page exists only for records
- * whose status is "published".
+ * drafts and drafts are never shown on the site.
+ *
+ * "status" is the editorial state only (draft | in_review | published |
+ * withdrawn). The model can never set "published": a save that asks for it
+ * (or for an unknown value) stores "draft" (see booted()). Being published is
+ * also not enough to be shown: PublicationGate additionally requires a
+ * granted publication permission, rights cleared by a person and integrity ok.
+ *
+ * The legacy provenance columns (source_year, source_author, source_title,
+ * source_url, license_claimed, rights_*, text_layer, editor_credit) are kept
+ * unchanged as imported but are not used for display: everything shown about
+ * the source comes from AttributionPresenter.
  */
 class ArchiveRecipe extends Model
 {
     public const STATUS_DRAFT = 'draft';
 
+    public const STATUS_IN_REVIEW = 'in_review';
+
     public const STATUS_PUBLISHED = 'published';
+
+    public const STATUS_WITHDRAWN = 'withdrawn';
+
+    /**
+     * Editorial states a save may store. "published" is deliberately absent.
+     */
+    public const SAVEABLE_STATUSES = [self::STATUS_DRAFT, self::STATUS_IN_REVIEW, self::STATUS_WITHDRAWN];
 
     /**
      * Language of every archive record (the source books are in English).
@@ -28,7 +48,7 @@ class ArchiveRecipe extends Model
      */
     public const LISTING_COLUMNS = [
         'id', 'collection', 'source_slug', 'title', 'title_original',
-        'source_title', 'source_author', 'source_year', 'status',
+        'bibliographic_source_id', 'status',
     ];
 
     protected $fillable = [
@@ -50,14 +70,19 @@ class ArchiveRecipe extends Model
             'needs_review' => 'boolean',
             'rights_group' => 'integer',
             'jsonl_line' => 'integer',
+            'bibliographic_source_id' => 'integer',
+            'recipe_year' => 'integer',
+            'integrity_checked_at' => 'datetime',
         ];
     }
 
     protected static function booted(): void
     {
-        // Whatever is passed in, a pilot record is always a draft.
+        // The model never publishes: "published" (or anything unknown) is stored as a draft.
         static::saving(function (ArchiveRecipe $recipe): void {
-            $recipe->status = self::STATUS_DRAFT;
+            if (! in_array($recipe->status, self::SAVEABLE_STATUSES, true)) {
+                $recipe->status = self::STATUS_DRAFT;
+            }
         });
     }
 
@@ -66,12 +91,35 @@ class ArchiveRecipe extends Model
         return $this->belongsTo(ArchiveImportBatch::class, 'batch_id');
     }
 
+    public function bibliographicSource(): BelongsTo
+    {
+        return $this->belongsTo(BibliographicSource::class, 'bibliographic_source_id');
+    }
+
     /**
-     * Records that visitors may see.
+     * Editorial state only. Not enough to be shown: use visibleOnSite().
      */
     public function scopePublished(Builder $query): Builder
     {
         return $query->where($query->qualifyColumn('status'), self::STATUS_PUBLISHED);
+    }
+
+    /**
+     * Records that visitors may see in the given scope (see PublicationGate).
+     */
+    public function scopeVisibleOnSite(Builder $query, string $scope): Builder
+    {
+        return PublicationGate::applyVisibility($query, $scope);
+    }
+
+    public function attribution(): AttributionPresenter
+    {
+        return AttributionPresenter::for($this);
+    }
+
+    public function allowsStructuredData(): bool
+    {
+        return app(PublicationGate::class)->evaluate($this, PublicationPermission::SCOPE_STRUCTURED_DATA)->allowed;
     }
 
     public function isPublished(): bool
@@ -112,28 +160,6 @@ class ArchiveRecipe extends Model
     }
 
     /**
-     * Link to the scanned/transcribed source, only if it is a plain https URL.
-     */
-    public function sourceLink(): ?string
-    {
-        $url = (string) $this->source_url;
-
-        return preg_match('#^https://[^\s"<>]+$#i', $url) ? $url : null;
-    }
-
-    public function sourceSiteName(): ?string
-    {
-        $host = strtolower((string) parse_url((string) $this->sourceLink(), PHP_URL_HOST));
-
-        return match (true) {
-            $host === '' => null,
-            str_ends_with($host, 'gutenberg.org') => 'Project Gutenberg',
-            str_ends_with($host, 'archive.org') => 'Internet Archive',
-            default => $host,
-        };
-    }
-
-    /**
      * Ingredient lines for display, as stored (presentation trims blanks only).
      *
      * @return list<string>
@@ -159,24 +185,35 @@ class ArchiveRecipe extends Model
 
     public function metaDescription(): string
     {
+        $a = $this->attribution();
+        $year = $a->editionYearForDisplay();
+        $author = $a->authorLine();
+        $book = $a->titleForDisplay();
+
         return sprintf(
-            '%s: a historical recipe from %s (%s)%s, with %d ingredients and %d steps.',
+            '%s: a historical recipe%s%s%s, with %d ingredients and %d steps.',
             $this->displayTitle(),
-            $this->source_title,
-            $this->source_year,
-            $this->source_author ? ' by '.$this->source_author : '',
+            $book ? ' from '.$book : '',
+            $year ? " ({$year})" : '',
+            $author ? ($book ? '' : ' from a book').' by '.$author : '',
             count($this->ingredientLines()),
             count($this->directionSteps())
         );
     }
 
     /**
-     * schema.org/Recipe structured data, crediting the original book.
+     * schema.org/Recipe structured data, crediting the source edition.
+     * datePublished only for a verified edition year; authors only from the
+     * catalogue or title page; no licence is claimed.
      *
      * @return array<string, mixed>
      */
     public function toSchemaOrg(): array
     {
+        $a = $this->attribution();
+        $authors = array_map(fn (string $name) => ['@type' => 'Person', 'name' => $name], $a->confirmedAuthors());
+        $block = $a->sourceBlock();
+
         $data = [
             '@context' => 'https://schema.org',
             '@type' => 'Recipe',
@@ -189,16 +226,20 @@ class ArchiveRecipe extends Model
                 fn (string $step) => ['@type' => 'HowToStep', 'text' => $step],
                 $this->directionSteps()
             ),
-            'isBasedOn' => array_filter([
-                '@type' => 'Book',
-                'name' => $this->source_title,
-                'datePublished' => $this->source_year,
-                'author' => $this->source_author ? ['@type' => 'Person', 'name' => $this->source_author] : null,
-                'url' => $this->sourceLink(),
-            ]),
         ];
-        if ($this->source_author) {
-            $data['author'] = ['@type' => 'Person', 'name' => $this->source_author];
+        if ($a->hasSource()) {
+            $data['isBasedOn'] = array_filter([
+                '@type' => 'Book',
+                'name' => $block['title'],
+                'datePublished' => $a->editionYearForDisplay() ? (string) $a->editionYearForDisplay() : null,
+                'author' => match (count($authors)) {
+                    0 => null, 1 => $authors[0], default => $authors
+                },
+                'url' => $block['link'],
+            ], fn ($v) => $v !== null);
+        }
+        if ($authors !== []) {
+            $data['author'] = count($authors) === 1 ? $authors[0] : $authors;
         }
 
         return $data;
