@@ -4,7 +4,8 @@
     $description = trim($__env->yieldContent('description')) ?: 'MacFood is a free recipe collection with clear ingredients and step-by-step instructions from cuisines around the world.';
     $canonical = trim($__env->yieldContent('canonical')) ?: url()->current();
     $robots = trim($__env->yieldContent('robots')) ?: 'index,follow';
-    $adsenseClient = config('macfood.adsense_client');
+    // Ads only after a separate decision of the owner (macfood.adsense_allowed).
+    $adsenseClient = config('macfood.adsense_allowed') === true ? config('macfood.adsense_client') : null;
     $nav = [
         ['label' => 'Home', 'route' => 'home', 'active' => 'home'],
         ['label' => 'Categories', 'route' => 'categories.index', 'active' => 'categories.*'],
@@ -33,11 +34,10 @@
 
     <link rel="icon" href="{{ asset('favicon.ico') }}">
 
+    {{-- Styles come only from this site (npm run build). There is no CDN fallback:
+         without a build the page stays readable as plain HTML. --}}
     @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
         @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @else
-        {{-- Quick-start fallback until `npm run build` has been run. --}}
-        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     @endif
 
     @if ($adsenseClient && preg_match('/^ca-pub-\d{10,20}$/', $adsenseClient))

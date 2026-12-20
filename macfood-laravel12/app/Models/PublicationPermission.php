@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\AppendOnly;
+use App\Support\Publication\DemoBlocklist;
 use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;
 
@@ -79,6 +80,16 @@ class PublicationPermission extends Model
             }
             if ($p->status === self::GRANTED && $p->decided_by_type !== 'person') {
                 throw new InvalidArgumentException('Only a person can grant publication.');
+            }
+            // The demo block cannot be bypassed by writing this model directly
+            // (Rev4 8.5.5): no "granted" row for a blocked archive record, nor
+            // for any archive record while the list is unavailable.
+            if ($p->status === self::GRANTED && $p->publishable_type === self::TYPE_ARCHIVE_RECIPE) {
+                $record = ArchiveRecipe::query()->find($p->publishable_id);
+                $refusal = $record === null ? 'record_missing' : DemoBlocklist::refusal($record);
+                if ($refusal !== null) {
+                    throw new InvalidArgumentException("Publication cannot be granted: {$refusal}");
+                }
             }
         });
     }

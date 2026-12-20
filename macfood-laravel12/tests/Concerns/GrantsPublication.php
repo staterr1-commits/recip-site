@@ -93,6 +93,17 @@ trait GrantsPublication
     }
 
     /**
+     * Test fixture only: sets the editorial status "published" directly. The
+     * application can publish only through EditorialDecisions (editorial:publish);
+     * a model save always stores "draft".
+     */
+    protected function setPublishedStatus(string $type, int $id): void
+    {
+        $table = $type === PublicationPermission::TYPE_ARCHIVE_RECIPE ? 'archive_recipes' : 'recipes';
+        DB::table($table)->where('id', $id)->update(['status' => 'published']);
+    }
+
+    /**
      * One shared, fully cleared source per test for records whose source does not matter.
      */
     protected function defaultSource(): BibliographicSource

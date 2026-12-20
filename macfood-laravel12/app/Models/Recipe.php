@@ -11,9 +11,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * "status" is the editorial state only (draft | in_review | published |
- * withdrawn). Being published is not enough to be shown: PublicationGate also
- * requires a granted publication permission, rights cleared by a person and
- * integrity ok (scopeVisibleOnSite / isVisibleOnSite).
+ * withdrawn). The model can never set "published": a save that asks for it (or
+ * for an unknown value) stores "draft". Only EditorialDecisions publishes, by
+ * a person's journaled decision. Being published is not enough to be shown:
+ * PublicationGate also requires a granted publication permission, rights
+ * cleared by a person and integrity ok (scopeVisibleOnSite / isVisibleOnSite).
+ *
+ * Integrity: "ok" is written only by IntegrityChecker (integrity:check). A
+ * save never stores "ok", and changing a checked field of the content resets
+ * the record to "unchecked".
  */
 class Recipe extends Model
 {
@@ -24,6 +30,19 @@ class Recipe extends Model
     public const STATUS_PUBLISHED = 'published';
 
     public const STATUS_WITHDRAWN = 'withdrawn';
+
+    /**
+     * Editorial states a save may store. "published" is deliberately absent.
+     */
+    public const SAVEABLE_STATUSES = [self::STATUS_DRAFT, self::STATUS_IN_REVIEW, self::STATUS_WITHDRAWN];
+
+    /**
+     * Columns compared by the integrity check: changing one resets integrity.
+     */
+    public const INTEGRITY_COLUMNS = [
+        'external_id', 'title', 'category_id', 'cuisine_id', 'image_url',
+        'ingredients_raw', 'instructions', 'legacy_created_at',
+    ];
 
     public const ORIGIN_KINDS = ['modern', 'legacy_macfood', 'historical'];
 
@@ -39,7 +58,35 @@ class Recipe extends Model
             'legacy_created_at' => 'datetime',
             'bibliographic_source_id' => 'integer',
             'integrity_checked_at' => 'datetime',
+            'published_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (Recipe $recipe): void {
+            // The model never publishes: "published" (or anything unknown) is stored as a draft.
+            if (! in_array($recipe->status, self::SAVEABLE_STATUSES, true)) {
+                $recipe->status = self::STATUS_DRAFT;
+            }
+            self::guardIntegrity($recipe, self::INTEGRITY_COLUMNS);
+        });
+    }
+
+    /**
+     * A save never marks integrity "ok", and a change of checked content
+     * makes a checked record "unchecked" again.
+     *
+     * @param  list<string>  $columns
+     */
+    public static function guardIntegrity(Recipe|ArchiveRecipe $recipe, array $columns): void
+    {
+        $status = $recipe->getAttribute('integrity_status');
+        $contentChanged = $recipe->exists && $recipe->isDirty($columns);
+        if (($recipe->isDirty('integrity_status') && $status === 'ok') || ($contentChanged && $status !== null && $status !== 'unchecked')) {
+            $recipe->setAttribute('integrity_status', 'unchecked');
+            $recipe->setAttribute('integrity_checked_at', null);
+        }
     }
 
     public function bibliographicSource(): BelongsTo
@@ -188,7 +235,8 @@ class Recipe extends Model
                 fn (string $step) => ['@type' => 'HowToStep', 'text' => $step],
                 $this->instructionSteps()
             ),
-            'datePublished' => $this->created_at?->toDateString(),
+            // When it was published by an editorial decision; never the import date.
+            'datePublished' => $this->published_at?->toDateString(),
             'publisher' => ['@type' => 'Organization', 'name' => config('app.name')],
         ];
 

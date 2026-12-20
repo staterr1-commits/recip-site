@@ -1,59 +1,113 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# MacFood (Laravel 12)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+MacFood is a portal of historical recipes: modern legacy recipes (`recipes`)
+and transcribed historical sources (`archive_recipes`). Laravel 12, PHP 8.3,
+Blade, Tailwind 4, Vite 7; MariaDB 10.11 in production, SQLite for tests.
 
-## About Laravel
+Nothing is public by default. A record is shown, listed, searched, put in the
+sitemap or given structured data only when the publication gate
+(`App\Support\Publication\PublicationGate`) allows it for that channel. The
+gate fails closed: any missing piece of data or any failed check refuses.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Publication rules (summary)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+A record is visible in a channel only if **all** of these hold:
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+1. it is not a demonstration record (archive records: see *Demo block*);
+2. its editorial status is `published`;
+3. its integrity status is `ok`;
+4. it has a cleared bibliographic source and current rights assessments
+   (US and EU) made by a person;
+5. a person granted a publication permission that covers that channel
+   (`web_page`, `listing`, `search`, `sitemap`, `structured_data`).
 
-## Learning Laravel
+`rights_group` and other import values never grant anything. The gate is
+written twice — `evaluate()` in PHP and `applyVisibility()` in SQL — and the
+tests check both give the same answer.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### Demo block
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+The 196 demonstration archive records must never be published. They are
+listed in a blocklist file (`database/data/publication_blocklist.json`,
+format `macfood-publication-blocklist/v1`) whose SHA-256 is pinned in
+`config/macfood.php`. Until an approved list is pinned, the blocklist is
+*unavailable* and **every** archive record is refused
+(`demo_blocklist_unavailable`). A missing list is never read as permission.
 
-## Laravel Sponsors
+### Editorial chain
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Every step is a person's decision, given with `--by` and `--reason`, asked to
+confirm (or `--yes`), and can be tried with `--dry-run`:
 
-### Premium Partners
+```text
+rights:assess  →  publication:grant  →  integrity:check --write  →  editorial:publish
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+- Saving a model never stores `published`: a save of a published record (or
+  of any status other than `draft`, `in_review`, `withdrawn`) stores `draft`.
+  Only `editorial:publish` sets `published`, and only if the gate would then
+  allow the record; it records `published_at` and a row in the append-only
+  `editorial_decisions` journal. `editorial:withdraw` takes it back down.
+- Saving a model never stores integrity `ok`; changing a content field resets
+  it to `unchecked`. Only `integrity:check --write` marks records `ok` or
+  `failed`, by comparing them field by field with the audited source
+  (the pilot archive ZIP with its pinned SHA-256, or the legacy SQL dump with
+  the SHA-256 given on the command line). Without `--write` it only reports.
+- No command publishes real recipes automatically.
 
-## Contributing
+## Production minimum
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+- Custom 404, 500 and 503 pages (`noindex`, no error details).
+- Security headers and a Content-Security-Policy on every response
+  (`App\Http\Middleware\SecurityHeaders`); no third-party scripts. Ads stay
+  off (`macfood.adsense_allowed = false`) until separately approved.
+- No CDN: styles and scripts come from the Vite build only.
+- Contact messages are pruned 90 days after receipt
+  (`model:prune`, scheduled daily; needs the scheduler to run in production).
+- Empty categories and cuisines are `noindex` and left out of the sitemap.
+- `/sitemap.xml` is an index of `/sitemap-pages.xml`,
+  `/sitemap-recipes-{n}.xml` and `/sitemap-archive-{n}.xml`; only records the
+  gate allows in the `sitemap` channel are listed. `lastmod` is the record's
+  last change; `datePublished` in structured data is the editorial
+  publication date (`published_at`), never the import date.
 
-## Code of Conduct
+## Development
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+```
 
-## Security Vulnerabilities
+Configure your own database in `.env` before running any migration. Note
+that `composer setup` runs `migrate --force` against whatever database `.env`
+names.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Tests
 
-## License
+```bash
+composer test
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This runs `vendor/bin/phpunit --do-not-cache-result`. By default
+(`phpunit.xml`) the suite uses an in-memory SQLite database, an array cache
+and session, a null log channel, and its own empty temporary folder for each
+run (`tests/bootstrap.php`); every test fails if it leaves a file in that
+folder. One test is skipped on SQLite: the exact-word FULLTEXT search, which
+needs MariaDB.
+
+To run on MariaDB, point the suite at a **separate, disposable** test database
+through environment variables (never at a working database: the tests wipe
+it) and forbid skips. The run refuses to start when a database chosen this way
+does not contain `test` in its name, and it never reads a cached
+configuration (`config:cache`), so `.env` cannot redirect it:
+
+```bash
+DB_CONNECTION=mariadb DB_HOST=127.0.0.1 DB_DATABASE=<test-db> DB_USERNAME=<user> DB_PASSWORD=<password> vendor/bin/phpunit --do-not-cache-result --fail-on-skipped
+```
+
+Continuous integration (`.github/workflows/macfood-tests.yml` at the
+repository root) runs both: SQLite, and MariaDB 10.11 in a throwaway service
+container with migrations up, down and up again and `--fail-on-skipped`.
+
+Code style: `vendor/bin/pint --test <files>`.

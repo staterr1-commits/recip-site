@@ -8,9 +8,26 @@ return [
 
     /*
      * Google AdSense publisher id, e.g. "ca-pub-1234567890123456".
-     * The AdSense script is only included when this is set.
+     * The AdSense script is only included when this is set AND adsense_allowed
+     * is true. adsense_allowed is deliberately not read from the environment:
+     * enabling ads (and the matching Content-Security-Policy sources) needs a
+     * separate decision of the owner and a change to this file.
      */
     'adsense_client' => env('ADSENSE_CLIENT'),
+
+    'adsense_allowed' => false,
+
+    /*
+     * Messages sent with the contact form are deleted automatically this many
+     * days after they were received (model:prune, scheduled daily).
+     */
+    'contact_retention_days' => 90,
+
+    /*
+     * Largest number of URLs in one sitemap file. The sitemap protocol allows
+     * 50,000; smaller files are cheaper to build per request.
+     */
+    'sitemap_urls_per_file' => 10000,
 
     /*
      * Recipes with status "draft" are never shown to visitors: no page, no
@@ -88,6 +105,24 @@ return [
          */
         'source_profiles' => [
             'themealdb-via-legacy-macfood' => 'legacy_themealdb',
+        ],
+
+        /*
+         * Permanent block of the demonstration records (DEC-02, O-6; design:
+         * Stage 3 Rev4, 8.5). The list is a file whose SHA-256 is pinned here.
+         * Fail-closed: while the file is missing, unreadable, malformed, has
+         * another number of entries or another SHA-256 — or while no SHA-256
+         * is pinned — EVERY archive record is refused by the publication gate
+         * ("demo_blocklist_unavailable"), in PHP and in SQL.
+         *
+         * No approved list exists yet, so sha256 is null: archive records can
+         * not be shown or granted until the owner approves the list and pins
+         * its hash in this file. Nothing in the environment can change this.
+         */
+        'demo_blocklist' => [
+            'path' => database_path('data/publication_blocklist.json'),
+            'sha256' => null,
+            'expected_entries' => 196,
         ],
     ],
 ];

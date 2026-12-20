@@ -36,6 +36,9 @@ final class PublicationPermissions
         $this->assertPerson($person);
         $this->assertReason($reason);
         $record = Publishable::find($type, $id);
+        if ($record instanceof ArchiveRecipe && ($demo = DemoBlocklist::refusal($record)) !== null) {
+            throw new RuntimeException("Publication cannot be granted: {$demo}");
+        }
         $sourceId = $record->bibliographic_source_id;
 
         $problems = PublicationGate::rightsProblems($sourceId);

@@ -7,12 +7,14 @@ use App\Models\Cuisine;
 use App\Models\PublicationPermission;
 use App\Models\Recipe;
 use Tests\Concerns\GrantsPublication;
+use Tests\Concerns\ReadsSitemaps;
 use Tests\Concerns\ResetsDatabase;
 use Tests\TestCase;
 
 class SitePagesTest extends TestCase
 {
     use GrantsPublication;
+    use ReadsSitemaps;
     use ResetsDatabase;
 
     private function makeRecipe(array $overrides = []): Recipe
@@ -36,7 +38,8 @@ class SitePagesTest extends TestCase
             ['position' => 2, 'raw' => 'Salt', 'quantity' => null, 'name' => 'Salt'],
         ]);
         // "Published" here means visible: rights cleared and publication granted by a person.
-        if ($recipe->status === Recipe::STATUS_PUBLISHED) {
+        if (($overrides['status'] ?? null) === Recipe::STATUS_PUBLISHED) {
+            $this->setPublishedStatus(PublicationPermission::TYPE_RECIPE, $recipe->id);
             $this->makeVisible(PublicationPermission::TYPE_RECIPE, $recipe->id);
             $recipe->refresh();
         }
@@ -96,9 +99,8 @@ class SitePagesTest extends TestCase
         $this->makeRecipe();
         $this->makeRecipe(['title' => 'Published Dish', 'slug' => 'published-dish', 'status' => Recipe::STATUS_PUBLISHED]);
 
-        $this->get('/sitemap.xml')
-            ->assertOk()
-            ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
+        $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
+        $this->sitemapResponse()
             ->assertSee(route('recipes.show', 'published-dish'), false)
             ->assertDontSee(route('recipes.show', 'shrimp-fritters'), false)
             ->assertSee(route('categories.show', 'seafood'), false);

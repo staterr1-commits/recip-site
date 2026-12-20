@@ -2,6 +2,8 @@
 
 @section('title', $title)
 @section('description', 'Browse '.$recipes->total().' '.$term->name.' '.($kind === 'cuisine' ? 'cuisine ' : '').'recipes on '.config('app.name').', with clear ingredients and step-by-step instructions.')
+{{-- A category or cuisine without a visible recipe is thin content: never indexed (and not in the sitemap). --}}
+@section('robots', $recipes->total() === 0 ? 'noindex,follow' : 'index,follow')
 @section('canonical', url()->current().($recipes->currentPage() > 1 ? '?page='.$recipes->currentPage() : ''))
 
 @section('content')

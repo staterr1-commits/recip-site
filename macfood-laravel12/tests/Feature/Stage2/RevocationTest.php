@@ -14,6 +14,7 @@ use App\Support\Publication\PublicationPermissions;
 use Illuminate\Support\Facades\Artisan;
 use Tests\Concerns\GrantsPublication;
 use Tests\Concerns\MakesArchiveRecords;
+use Tests\Concerns\ReadsSitemaps;
 use Tests\Concerns\ResetsDatabase;
 use Tests\TestCase;
 
@@ -26,6 +27,7 @@ class RevocationTest extends TestCase
 {
     use GrantsPublication;
     use MakesArchiveRecords;
+    use ReadsSitemaps;
     use ResetsDatabase;
 
     private int $archiveId;
@@ -43,6 +45,7 @@ class RevocationTest extends TestCase
         $cuisine = Cuisine::create(['name' => 'British', 'slug' => 'british']);
         $this->recipe = Recipe::create(['title' => 'Quince Cheese', 'slug' => 'quince-cheese', 'category_id' => $category->id, 'cuisine_id' => $cuisine->id,
             'ingredients_raw' => 'Quinces', 'instructions' => 'Boil.', 'status' => 'published', 'locale' => 'en']);
+        $this->setPublishedStatus(PublicationPermission::TYPE_RECIPE, $this->recipe->id);
         $this->makeVisible(PublicationPermission::TYPE_RECIPE, $this->recipe->id);
     }
 
@@ -54,7 +57,7 @@ class RevocationTest extends TestCase
         $visible ? $modern->assertOk() : $modern->assertNotFound();
 
         foreach (['/search?q=quince', '/historical-recipes', '/', '/categories/preserves', '/cuisines/british', '/sitemap.xml'] as $uri) {
-            $html = $this->get($uri)->getContent();
+            $html = $this->getPageOrSitemap($uri)->getContent();
             foreach (['Quince Cheese' => ['/search?q=quince', '/', '/categories/preserves', '/cuisines/british'], 'quince-cheese' => ['/sitemap.xml'], 'Quince Marmalade' => ['/search?q=quince']] as $needle => $where) {
                 if (in_array($uri, $where, true)) {
                     $visible ? $this->assertStringContainsString($needle, $html, $uri) : $this->assertStringNotContainsString($needle, $html, $uri);

@@ -8,6 +8,7 @@ use App\Models\PublicationPermission;
 use App\Models\Recipe;
 use App\Models\RecipeIngredient;
 use Tests\Concerns\GrantsPublication;
+use Tests\Concerns\ReadsSitemaps;
 use Tests\Concerns\ResetsDatabase;
 use Tests\TestCase;
 
@@ -18,6 +19,7 @@ use Tests\TestCase;
 class DraftVisibilityTest extends TestCase
 {
     use GrantsPublication;
+    use ReadsSitemaps;
     use ResetsDatabase;
 
     private const DRAFT_TITLE = 'Secret Draft Stew';
@@ -59,7 +61,8 @@ class DraftVisibilityTest extends TestCase
         ]);
         $recipe->ingredients()->create(['position' => 1, 'raw' => "1 cup — {$ingredient}", 'quantity' => '1 cup', 'name' => $ingredient]);
         // "Published" here means visible: rights cleared and publication granted by a person.
-        if ($recipe->status === Recipe::STATUS_PUBLISHED) {
+        if ($status === Recipe::STATUS_PUBLISHED) {
+            $this->setPublishedStatus(PublicationPermission::TYPE_RECIPE, $recipe->id);
             $this->makeVisible(PublicationPermission::TYPE_RECIPE, $recipe->id);
             $recipe->refresh();
         }
@@ -146,7 +149,7 @@ class DraftVisibilityTest extends TestCase
 
     public function test_sitemap_lists_published_recipes_and_never_drafts(): void
     {
-        $response = $this->get('/sitemap.xml')->assertOk()
+        $response = $this->sitemapResponse()
             ->assertSee(route('recipes.show', 'barley-soup'), false);
         $this->assertNoDraft($response);
     }
@@ -156,7 +159,7 @@ class DraftVisibilityTest extends TestCase
         config(['macfood.index_drafts' => true]);
 
         $this->get('/recipes/'.self::DRAFT_SLUG)->assertNotFound();
-        $this->assertNoDraft($this->get('/sitemap.xml')->assertOk());
+        $this->assertNoDraft($this->sitemapResponse());
         $this->assertNoDraft($this->get('/search?q=Secret')->assertOk());
     }
 
@@ -164,7 +167,7 @@ class DraftVisibilityTest extends TestCase
     {
         foreach (['/', '/search', '/categories', '/cuisines', '/categories/soups', '/cuisines/polish',
             '/recipes/barley-soup', '/about', '/contact', '/privacy-policy', '/terms', '/sitemap.xml', '/robots.txt'] as $uri) {
-            $this->assertNoDraft($this->get($uri)->assertOk());
+            $this->assertNoDraft($this->getPageOrSitemap($uri)->assertOk());
         }
     }
 
@@ -177,7 +180,7 @@ class DraftVisibilityTest extends TestCase
 
         foreach (['/', '/search?q=Secret', '/categories', '/cuisines', '/categories/soups', '/cuisines/polish',
             '/recipes/barley-soup', '/recipes/'.self::DRAFT_SLUG, '/sitemap.xml'] as $uri) {
-            $this->get($uri);
+            $this->getPageOrSitemap($uri);
         }
 
         $after = [

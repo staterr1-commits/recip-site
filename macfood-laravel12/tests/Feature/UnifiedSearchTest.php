@@ -9,6 +9,7 @@ use App\Models\PublicationPermission;
 use App\Models\Recipe;
 use App\Support\Search\RecipeSearch;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\Concerns\GrantsPublication;
 use Tests\Concerns\ResetsDatabase;
 use Tests\TestCase;
@@ -63,17 +64,18 @@ class UnifiedSearchTest extends TestCase
         $this->archive('indian-kitchen', 'mango-chutney', 'Mango Chutney', '1885', "- 6 mangoes\n- vinegar");
         $this->archive('louisiana-creole', 'okra-gumbo', 'Okra Gumbo', '1885', "- 1 lb okra\n- shrimp");
         $this->archive('victorian-britain', 'mutton-pie', 'Mutton Pie', '1861', "- 1 lb mutton\n- pastry");
-        $this->archive('victorian-britain', 'hidden-apple-pudding', 'Hidden Apple Pudding', '1861', "- apples", ArchiveRecipe::STATUS_DRAFT);
+        $this->archive('victorian-britain', 'hidden-apple-pudding', 'Hidden Apple Pudding', '1861', '- apples', ArchiveRecipe::STATUS_DRAFT);
     }
 
     private function recipe(string $title, string $category, string $cuisine, string $ingredients, string $status = Recipe::STATUS_PUBLISHED, string $locale = 'en'): void
     {
         $recipe = Recipe::create([
-            'title' => $title, 'slug' => \Illuminate\Support\Str::slug($title.'-'.$locale),
+            'title' => $title, 'slug' => Str::slug($title.'-'.$locale),
             'category_id' => $this->categories[$category]->id, 'cuisine_id' => $this->cuisines[$cuisine]->id,
             'ingredients_raw' => $ingredients, 'instructions' => 'Mix and cook.', 'status' => $status, 'locale' => $locale,
         ]);
         if ($status === Recipe::STATUS_PUBLISHED) {
+            $this->setPublishedStatus(PublicationPermission::TYPE_RECIPE, $recipe->id);
             $this->makeVisible(PublicationPermission::TYPE_RECIPE, $recipe->id);
         }
     }

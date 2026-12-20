@@ -32,4 +32,7 @@ Route::get('/contact', [ContactController::class, 'show'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
 
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
+Route::get('/sitemap-pages.xml', [SeoController::class, 'pages'])->name('sitemap.pages');
+Route::get('/sitemap-recipes-{page}.xml', [SeoController::class, 'recipes'])->whereNumber('page')->name('sitemap.recipes');
+Route::get('/sitemap-archive-{page}.xml', [SeoController::class, 'archiveRecipes'])->whereNumber('page')->name('sitemap.archive');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');

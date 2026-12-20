@@ -1,0 +1,104 @@
+# MacFood (macfood-laravel12/) test suite.
+# Two separate checks: SQLite in memory, and a throwaway MariaDB service
+# container created for this run only. No secrets are used: the disposable
+# CI database has a passwordless root user reachable only from the runner.
+name: MacFood tests
+
+on:
+  push:
+    paths:
+      - 'macfood-laravel12/**'
+      - '.github/workflows/macfood-tests.yml'
+  pull_request:
+    paths:
+      - 'macfood-laravel12/**'
+      - '.github/workflows/macfood-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macfood-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: macfood-laravel12
+
+jobs:
+  sqlite:
+    name: PHPUnit (SQLite)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: dom, curl, libxml, mbstring, zip, pdo, sqlite, pdo_sqlite
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+
+      - name: Tests
+        # One skip is expected here: the exact-word FULLTEXT test needs MariaDB.
+        run: vendor/bin/phpunit --do-not-cache-result
+
+  mariadb:
+    name: PHPUnit (MariaDB 10.11)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_DATABASE: macfood_ci_test
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: 'yes'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      DB_CONNECTION: mariadb
+      DB_HOST: 127.0.0.1
+      DB_PORT: '3306'
+      DB_DATABASE: macfood_ci_test
+      DB_USERNAME: root
+      DB_PASSWORD: ''
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: dom, curl, libxml, mbstring, zip, pdo, pdo_mysql
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+
+      - name: Migrations up, down, up
+        run: |
+          php artisan migrate --force --no-interaction
+          php artisan migrate:rollback --force --no-interaction
+          php artisan migrate --force --no-interaction
+
+      - name: Tests
+        # On MariaDB nothing may be skipped: the FULLTEXT test must run.
+        run: vendor/bin/phpunit --do-not-cache-result --fail-on-skipped

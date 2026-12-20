@@ -48,7 +48,7 @@
     <p>We process personal data on the basis of your consent (advertising cookies), our legitimate interests (running and securing the Site, answering enquiries) and legal obligations.</p>
 
     <h2>How long we keep information</h2>
-    <p>Contact messages are kept only as long as needed to handle your request and are then deleted. Server logs are kept for a limited period for security purposes.</p>
+    <p>Contact messages are deleted automatically {{ \App\Models\ContactMessage::retentionDays() }} days after we receive them. Server logs are kept for a limited period for security purposes.</p>
 
     <h2>Your rights</h2>
     <p>Depending on where you live, you may have the right to access, correct or delete your personal data, to object to or restrict its processing, to withdraw consent, and to complain to a data-protection authority. Residents of some US states, including California, may have similar rights. To make a request, contact us using the details below.</p>

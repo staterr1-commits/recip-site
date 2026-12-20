@@ -179,7 +179,7 @@ class PublicationGateTest extends TestCase
     public function test_modern_recipe_without_source_is_never_visible(): void
     {
         $recipe = Recipe::create(['title' => 'Soup', 'slug' => 'soup', 'status' => 'published', 'locale' => 'en']);
-        DB::table('recipes')->where('id', $recipe->id)->update(['integrity_status' => 'ok']);
+        DB::table('recipes')->where('id', $recipe->id)->update(['status' => 'published', 'integrity_status' => 'ok']);
 
         $result = app(PublicationGate::class)->evaluate($recipe->fresh());
         $this->assertFalse($result->allowed);

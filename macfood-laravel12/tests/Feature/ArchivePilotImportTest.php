@@ -9,6 +9,8 @@ use App\Models\Category;
 use App\Models\Cuisine;
 use App\Models\Recipe;
 use App\Support\Archive\ArchiveZipReader;
+use Illuminate\Support\Facades\DB;
+use Tests\Concerns\ReadsSitemaps;
 use Tests\Concerns\ResetsDatabase;
 use Tests\TestCase;
 use ZipArchive;
@@ -20,6 +22,7 @@ use ZipArchive;
  */
 class ArchivePilotImportTest extends TestCase
 {
+    use ReadsSitemaps;
     use ResetsDatabase;
 
     private string $zip;
@@ -35,7 +38,9 @@ class ArchivePilotImportTest extends TestCase
     {
         parent::setUp();
 
-        $this->zip = tempnam(sys_get_temp_dir(), 'ora').'.zip';
+        // The file tempnam() creates is the one used and removed: appending an
+        // extension to its name used to leave the empty original behind.
+        $this->zip = tempnam(sys_get_temp_dir(), 'ora');
         $records = [
             'ye-old-american' => [
                 $this->record('ye-old-american', 'Boiled Pudding', 'boiled-pudding', 'American Cookery', 'Amelia Simmons', '1796', $this->allowedBody),
@@ -104,7 +109,10 @@ class ArchivePilotImportTest extends TestCase
                 'duplicate_of' => null, 'duplicate_group' => null, 'similar_to' => [], 'incomplete_reasons' => null,
             ], $plan[$key], $this->decisionOverrides[$key] ?? []);
         }
-        $this->decisionsPath = tempnam(sys_get_temp_dir(), 'orad').'.json';
+        if (isset($this->decisionsPath)) {
+            @unlink($this->decisionsPath);
+        }
+        $this->decisionsPath = tempnam(sys_get_temp_dir(), 'orad');
         file_put_contents($this->decisionsPath, json_encode(['meta' => ['archive_sha256' => 'set-later'], 'records' => $out]));
         config()->set('archive_pilot.decisions_path', $this->decisionsPath);
     }
@@ -259,7 +267,7 @@ class ArchivePilotImportTest extends TestCase
         $this->import();
 
         foreach (['/', '/search?q=Boiled', '/categories', '/cuisines', '/sitemap.xml'] as $url) {
-            $this->get($url)->assertOk()->assertDontSee('Boiled Pudding')->assertDontSee('boiled-pudding');
+            $this->getPageOrSitemap($url)->assertOk()->assertDontSee('Boiled Pudding')->assertDontSee('boiled-pudding');
         }
         $this->get('/recipes/boiled-pudding')->assertNotFound();
     }
@@ -323,6 +331,40 @@ class ArchivePilotImportTest extends TestCase
         $copy->save();
 
         $this->artisan('macfood:archive-pilot-verify', ['zip' => $this->zip])->assertFailed();
+    }
+
+    /** Package B1: integrity:check archive — identical imported records become "ok", only with --write. */
+    public function test_integrity_check_marks_identical_records_ok(): void
+    {
+        $this->import();
+        $this->artisan('integrity:check', ['type' => 'archive', 'path' => $this->zip])->assertSuccessful();
+        $this->assertSame(['unchecked'], ArchiveRecipe::query()->distinct()->pluck('integrity_status')->all());
+
+        $this->artisan('integrity:check', ['type' => 'archive', 'path' => $this->zip, '--write' => true])->assertSuccessful();
+        $this->assertSame(['ok'], ArchiveRecipe::query()->distinct()->pluck('integrity_status')->all());
+        $this->assertSame('draft', ArchiveRecipe::query()->distinct()->sole('status')->status, 'integrity never publishes');
+    }
+
+    /** Package B1: a changed or unknown record fails; an archive that is not the audited one refuses the whole check. */
+    public function test_integrity_check_detects_changes_and_refuses_an_unaudited_archive(): void
+    {
+        $this->import();
+        $pudding = ArchiveRecipe::where('source_slug', 'boiled-pudding')->firstOrFail();
+        DB::table('archive_recipes')->where('id', $pudding->id)->update(['body_markdown' => $pudding->body_markdown.' (changed)']);
+        $copy = ArchiveRecipe::where('source_slug', 'tomato-soup')->firstOrFail()->replicate();
+        $copy->source_slug = 'not-in-archive';
+        $copy->save();
+
+        $this->artisan('integrity:check', ['type' => 'archive', 'path' => $this->zip, '--write' => true])->assertFailed();
+        $this->assertSame(['boiled-pudding' => 'failed', 'not-in-archive' => 'failed', 'tomato-soup' => 'ok'],
+            ArchiveRecipe::query()->orderBy('source_slug')->pluck('integrity_status', 'source_slug')->all());
+
+        config()->set('archive_pilot.expected_sha256', str_repeat('c', 64));
+        DB::table('archive_recipes')->update(['integrity_status' => 'unchecked']);
+        $this->artisan('integrity:check', ['type' => 'archive', 'path' => $this->zip, '--write' => true])->assertFailed();
+        config()->set('archive_pilot.expected_sha256', null);
+        $this->artisan('integrity:check', ['type' => 'archive', 'path' => $this->zip, '--write' => true])->assertFailed();
+        $this->assertSame(['unchecked'], ArchiveRecipe::query()->distinct()->pluck('integrity_status')->all());
     }
 
     private function rebuildDecisions(): void

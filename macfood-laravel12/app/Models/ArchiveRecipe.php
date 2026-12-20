@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Archive\ArchiveZipReader;
 use App\Support\Attribution\AttributionPresenter;
 use App\Support\Publication\PublicationGate;
 use Illuminate\Database\Eloquent\Builder;
@@ -14,9 +15,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * "status" is the editorial state only (draft | in_review | published |
  * withdrawn). The model can never set "published": a save that asks for it
- * (or for an unknown value) stores "draft" (see booted()). Being published is
- * also not enough to be shown: PublicationGate additionally requires a
- * granted publication permission, rights cleared by a person and integrity ok.
+ * (or for an unknown value) stores "draft" (see booted()); only
+ * EditorialDecisions publishes, by a person's journaled decision. Being
+ * published is also not enough to be shown: PublicationGate additionally
+ * requires a granted publication permission, rights cleared by a person,
+ * integrity ok and a record outside the demo block (DemoBlocklist).
+ *
+ * Integrity: "ok" is written only by IntegrityChecker (integrity:check). A
+ * save never stores "ok", and changing a checked field of the content resets
+ * the record to "unchecked".
  *
  * The legacy provenance columns (source_year, source_author, source_title,
  * source_url, license_claimed, rights_*, text_layer, editor_credit) are kept
@@ -37,6 +44,45 @@ class ArchiveRecipe extends Model
      * Editorial states a save may store. "published" is deliberately absent.
      */
     public const SAVEABLE_STATUSES = [self::STATUS_DRAFT, self::STATUS_IN_REVIEW, self::STATUS_WITHDRAWN];
+
+    /**
+     * Columns compared by the integrity check: changing one resets integrity.
+     */
+    public const INTEGRITY_COLUMNS = [
+        'collection', 'source_slug', 'record_sha256', 'title_original', 'body_markdown',
+        'ingredients', 'directions', 'source_author', 'source_title', 'source_year',
+        'source_url', 'license_claimed',
+    ];
+
+    /**
+     * Values of INTEGRITY_COLUMNS of this record, in that order.
+     *
+     * @return list<mixed>
+     */
+    public function integrityValues(): array
+    {
+        return array_map(fn (string $column) => $this->getAttribute($column), self::INTEGRITY_COLUMNS);
+    }
+
+    /**
+     * Values of INTEGRITY_COLUMNS as the import writes them from one archive
+     * record (ArchiveZipReader::records()), in the same order.
+     *
+     * @param  array{collection: string, sha256: string, data: array}  $rec
+     * @return list<mixed>
+     */
+    public static function integrityValuesFromArchive(array $rec): array
+    {
+        $d = $rec['data'];
+        $parsed = ArchiveZipReader::parseBody((string) ($d['body'] ?? ''));
+
+        return [
+            $rec['collection'], $d['slug'] ?? null, $rec['sha256'], $d['title'] ?? null, $d['body'] ?? null,
+            $parsed['ingredients'], $parsed['directions'],
+            ($d['author'] ?? '') !== '' ? $d['author'] : null, $d['source_title'] ?? null,
+            isset($d['source_year']) ? (string) $d['source_year'] : null, $d['source_url'] ?? null, $d['license'] ?? null,
+        ];
+    }
 
     /**
      * Language of every archive record (the source books are in English).
@@ -73,6 +119,7 @@ class ArchiveRecipe extends Model
             'bibliographic_source_id' => 'integer',
             'recipe_year' => 'integer',
             'integrity_checked_at' => 'datetime',
+            'published_at' => 'datetime',
         ];
     }
 
@@ -83,6 +130,7 @@ class ArchiveRecipe extends Model
             if (! in_array($recipe->status, self::SAVEABLE_STATUSES, true)) {
                 $recipe->status = self::STATUS_DRAFT;
             }
+            Recipe::guardIntegrity($recipe, self::INTEGRITY_COLUMNS);
         });
     }
 
@@ -203,8 +251,9 @@ class ArchiveRecipe extends Model
 
     /**
      * schema.org/Recipe structured data, crediting the source edition.
-     * datePublished only for a verified edition year; authors only from the
-     * catalogue or title page; no licence is claimed.
+     * The book's datePublished only for a verified edition year; the page's
+     * datePublished only from an editorial publication (published_at); authors
+     * only from the catalogue or title page; no licence is claimed.
      *
      * @return array<string, mixed>
      */
@@ -240,6 +289,9 @@ class ArchiveRecipe extends Model
         }
         if ($authors !== []) {
             $data['author'] = count($authors) === 1 ? $authors[0] : $authors;
+        }
+        if ($this->published_at !== null) {
+            $data['datePublished'] = $this->published_at->toDateString();
         }
 
         return $data;

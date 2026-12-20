@@ -1,0 +1,21 @@
+{
+    "format": "macfood-publication-blocklist/v1",
+    "reason": "Test fixture only: two invented records, not the real demonstration list.",
+    "approved_by": "Test fixture",
+    "approved_at": "2026-12-20T00:00:00Z",
+    "decision_ref": "tests/Fixtures (not a real decision)",
+    "entries": [
+        {
+            "collection_hex": "64656d6f2d66697874757265",
+            "source_slug_hex": "64656d6f2d7265636f72642d61",
+            "record_sha256": "3b52b40b9a05fe1078a3cbc8d7306c81a4ed53eb3d480472ea14efd1cda266a1",
+            "label": "demo-fixture/demo-record-a"
+        },
+        {
+            "collection_hex": "766963746f7269616e2d6272697461696e",
+            "source_slug_hex": "64656d6f2d7265636f72642d62",
+            "record_sha256": "11b2878b0f1e1387552e2e57a5ee3a0a12047e9d5a61fbb132b53748d6d22403",
+            "label": "victorian-britain/demo-record-b"
+        }
+    ]
+}

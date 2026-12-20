@@ -17,6 +17,9 @@ use InvalidArgumentException;
  * The server-side rule for showing a recipe. A recipe may be shown only when
  * all four independent states agree:
  *
+ *  0. demo block (archive records only, checked first): the record is not one
+ *     of the demonstration records of DemoBlocklist, and that list is
+ *     available — otherwise every archive record is refused (fail-closed);
  *  1. editorial: status = published (and, for archive records, no open needs_review);
  *  2. integrity: integrity_status = ok;
  *  3. rights: its source has a component profile (macfood.publication.source_profiles;
@@ -39,6 +42,12 @@ final class PublicationGate
     {
         self::assertScope($scope);
         $at ??= now();
+
+        // 0. The demo block comes first: no other state can lift it.
+        if ($recipe instanceof ArchiveRecipe && ($demo = DemoBlocklist::refusal($recipe)) !== null) {
+            return new GateResult(false, [$demo]);
+        }
+
         $reasons = [];
 
         if ($recipe->status !== $recipe::STATUS_PUBLISHED) {
@@ -156,6 +165,11 @@ final class PublicationGate
         $type = Publishable::typeOf($model);
         $table = $model->getTable();
         $now = $at->format('Y-m-d H:i:s');
+
+        // 0. The demo block, independent of every other condition.
+        if ($model instanceof ArchiveRecipe) {
+            DemoBlocklist::constrain($query, $table);
+        }
 
         $query->where("{$table}.status", $model::STATUS_PUBLISHED)
             ->where("{$table}.integrity_status", 'ok')
