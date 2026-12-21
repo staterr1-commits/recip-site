@@ -79,9 +79,17 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Configure your own database in `.env` before running any migration. Note
-that `composer setup` runs `migrate --force` against whatever database `.env`
-names.
+Configure your own database in `.env` before running any migration.
+
+`composer setup` installs the dependencies, copies `.env.example` to `.env`
+if `.env` is missing, and writes a new `APP_KEY` only when `.env` has exactly
+one `APP_KEY` line and it is empty; an existing key is never overwritten. It
+does **not** run database migrations. After `composer setup`, check
+`DB_CONNECTION` and `DB_DATABASE` in `.env` and run the migrations yourself:
+
+```bash
+php artisan migrate
+```
 
 ## Tests
 

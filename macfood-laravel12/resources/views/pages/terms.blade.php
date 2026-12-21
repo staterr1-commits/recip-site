@@ -3,7 +3,7 @@
 @section('title', 'Terms of Use')
 @section('description', 'The terms that apply when you use '.config('app.name').'.')
 @section('heading', 'Terms of Use')
-@section('updated', 'December 12, 2026')
+@section('updated', 'December 21, 2026')
 
 @section('body')
     @php $site = config('app.name'); @endphp
@@ -24,7 +24,8 @@
     <p>The Site’s design, text and other materials are protected by copyright and other laws. Recipe content may come from third-party sources, which are credited where known. If you believe content on the Site infringes your rights, please <a href="{{ route('contact') }}">contact us</a> and we will review it promptly.</p>
 
     <h2>Advertising and third-party links</h2>
-    <p>The Site displays advertising and may link to third-party websites. We do not control and are not responsible for third-party content, products or services.</p>
+    <p>The Site does not currently show advertisements. Google AdSense is not enabled. If we decide to introduce advertising in the future, we will first update these Terms and our <a href="{{ route('privacy') }}">Privacy Policy</a> and inform users on the Site before any advertising is enabled.</p>
+    <p>The Site may link to third-party websites. We do not control and are not responsible for third-party content, products or services.</p>
 
     <h2>Disclaimer</h2>
     <p>The Site is provided “as is” and “as available”, without warranties of any kind. We do not guarantee that the Site will be uninterrupted or error-free, or that its content is complete or accurate.</p>

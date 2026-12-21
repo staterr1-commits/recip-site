@@ -119,6 +119,100 @@ class ProductionReadinessTest extends TestCase
         $this->get('/privacy-policy')->assertOk()->assertSee('deleted automatically 90 days after we receive them');
     }
 
+    /**
+     * Package B2: AdSense is disabled (macfood.adsense_allowed is false), so the
+     * policy must not claim that ads or advertising cookies are in use, and must
+     * promise an update before advertising is ever enabled.
+     */
+    public function test_privacy_policy_states_that_no_advertising_runs_now(): void
+    {
+        $this->assertFalse(config('macfood.adsense_allowed'));
+
+        $this->get('/privacy-policy')->assertOk()
+            ->assertSee('The Site currently shows no advertising.')
+            ->assertSee('The Site does not currently use advertising cookies.')
+            ->assertSee('The Site does not currently show advertisements. Google AdSense is not enabled, no advertising code is loaded, and no advertising cookies are set.')
+            ->assertSee('Before any advertising is enabled, we will update this policy to name the advertising providers, describe the cookies they use and explain your choices.')
+            ->assertSee('we will ask for your consent before any advertising cookies are used.')
+            ->assertDontSee('We use Google AdSense')
+            ->assertDontSee('<strong>Advertising cookies</strong>', false)
+            ->assertDontSee('to show advertising that helps keep the Site free')
+            ->assertDontSee('your consent (advertising cookies)')
+            ->assertDontSee('Third-party vendors, including Google, use cookies to serve ads')
+            ->assertDontSee('including cookies and Google AdSense advertising')
+            ->assertDontSee('adsbygoogle', false);
+    }
+
+    /**
+     * Package B2: Privacy, Terms and About must say the same thing about
+     * advertising, on all three layers — the config switch is off, no ad code
+     * reaches the HTML (even with a client ID set), and the text states that no
+     * ads run now and that the documents are updated and users informed first.
+     */
+    public function test_privacy_terms_and_about_agree_that_no_advertising_runs_now(): void
+    {
+        $this->assertFalse(config('macfood.adsense_allowed'));
+        config()->set('macfood.adsense_client', 'ca-pub-1234567890123456');
+
+        // Which other document each page must link to when it promises to update it first.
+        $pages = [
+            '/privacy-policy' => [route('terms')],
+            '/terms' => [route('privacy')],
+            '/about' => [route('terms'), route('privacy')],
+        ];
+
+        foreach ($pages as $uri => $links) {
+            $response = $this->get($uri)->assertOk();
+            $html = (string) $response->getContent();
+            // Only the page's own content: the shared footer links to Terms and
+            // Privacy on every page and must not satisfy the checks below.
+            $this->assertSame(1, preg_match('#<main\b[^>]*>(.*)</main>#is', $html, $main), "{$uri}: no <main>");
+            $text = self::visibleText($main[1]);
+
+            // No advertising now, AdSense not enabled, documents updated and users informed first.
+            $this->assertMatchesRegularExpression('/\bdoes not currently show advertisements\b/', $text, $uri);
+            $this->assertMatchesRegularExpression('/\bgoogle adsense is not enabled\b/', $text, $uri);
+            $this->assertMatchesRegularExpression('/\bupdate\b.{0,120}\binform users\b.{0,40}\bbefore any advertising is enabled\b/', $text, $uri);
+
+            // No claim that ads run now or that AdSense is in use, however it is phrased.
+            $claims = [
+                '/\b(we|the site|this site|it) (currently )?(use|uses|show|shows|display|displays|serve|serves|run|runs) (ads|adverts|advertisements|advertising|google adsense|adsense)\b/',
+                '/\b(is|are) (supported|funded|paid for) by (ads|advertising|advertisements)\b/',
+                '/\bads are (shown|displayed|served)\b/',
+                '/\bto show advertising\b/',
+            ];
+            foreach ($claims as $claim) {
+                $this->assertDoesNotMatchRegularExpression($claim, $text, "{$uri}: {$claim}");
+            }
+
+            // No unconfirmed origin claim (O-7), anywhere in the page.
+            $this->assertStringNotContainsStringIgnoringCase('themealdb', $html, $uri);
+
+            // No ad code in the page or the CSP, even with a client ID configured.
+            $csp = $response->headers->get('Content-Security-Policy');
+            $this->assertNotNull($csp, "{$uri}: no CSP header");
+            foreach (['adsbygoogle', 'googlesyndication', 'pagead2'] as $adCode) {
+                $this->assertStringNotContainsString($adCode, $html, "{$uri}: {$adCode}");
+                $this->assertStringNotContainsString($adCode, $csp, "{$uri}: CSP {$adCode}");
+            }
+
+            // The paragraph that promises the update links to the documents it names.
+            $this->assertSame(1, preg_match('#<p\b[^>]*>(?:(?!</p>).)*before any advertising is enabled(?:(?!</p>).)*</p>#is', $main[1], $promise), "{$uri}: no promise paragraph");
+            foreach ($links as $link) {
+                $this->assertStringContainsString('href="'.$link.'"', $promise[0], "{$uri}: the promise must link to {$link}");
+            }
+        }
+    }
+
+    /** Page text without tags, entities decoded, lower case, whitespace collapsed. */
+    private static function visibleText(string $html): string
+    {
+        $html = (string) preg_replace('#<(script|style)\b[^>]*>.*?</\1>#is', ' ', $html);
+        $text = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return trim((string) preg_replace('/\s+/u', ' ', mb_strtolower($text)));
+    }
+
     public function test_empty_categories_and_cuisines_are_not_indexed(): void
     {
         $empty = Category::create(['name' => 'Empty', 'slug' => 'empty']);

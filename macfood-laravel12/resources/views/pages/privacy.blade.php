@@ -1,9 +1,9 @@
 @extends('layouts.page')
 
 @section('title', 'Privacy Policy')
-@section('description', 'How '.config('app.name').' collects, uses and protects information, including cookies and Google AdSense advertising.')
+@section('description', 'How '.config('app.name').' collects, uses and protects information, including cookies. The Site currently shows no advertising.')
 @section('heading', 'Privacy Policy')
-@section('updated', 'December 12, 2026')
+@section('updated', 'December 21, 2026')
 
 @section('body')
     @php $site = config('app.name'); $email = config('macfood.contact_email'); @endphp
@@ -21,31 +21,24 @@
     <p>Cookies are small text files stored on your device. The Site uses:</p>
     <ul>
         <li><strong>Essential cookies</strong> — a session cookie and a security (CSRF) token that keep forms such as the contact form working and protected. They do not track you across other websites.</li>
-        <li><strong>Advertising cookies</strong> — set by Google and its partners when ads are shown (see below).</li>
     </ul>
+    <p>The Site does not currently use advertising cookies.</p>
     <p>You can block or delete cookies in your browser settings. Blocking essential cookies may stop the contact form from working.</p>
 
-    <h2>Advertising and Google AdSense</h2>
-    <p>We use Google AdSense to show advertisements on the Site. In connection with this:</p>
-    <ul>
-        <li>Third-party vendors, including Google, use cookies to serve ads based on your previous visits to this website or other websites.</li>
-        <li>Google’s use of advertising cookies enables it and its partners to serve ads to you based on your visits to this Site and/or other sites on the Internet.</li>
-        <li>You may opt out of personalised advertising by visiting <a href="https://adssettings.google.com" rel="nofollow noopener" target="_blank">Google Ads Settings</a>. You can also opt out of some third-party vendors’ use of cookies for personalised advertising at <a href="https://www.aboutads.info/choices/" rel="nofollow noopener" target="_blank">www.aboutads.info</a> or, in Europe, <a href="https://www.youronlinechoices.eu/" rel="nofollow noopener" target="_blank">www.youronlinechoices.eu</a>.</li>
-        <li>Learn more about <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow noopener" target="_blank">how Google uses information from sites that use its services</a>.</li>
-    </ul>
-    <p>Where the law requires it (for example in the European Economic Area, the United Kingdom and Switzerland), we ask for your consent before personalised advertising cookies are used, and you can change your choice at any time.</p>
+    <h2>Advertising</h2>
+    <p>The Site does not currently show advertisements. Google AdSense is not enabled, no advertising code is loaded, and no advertising cookies are set.</p>
+    <p>We may decide to introduce advertising, for example Google AdSense, in the future. Before any advertising is enabled, we will update this policy to name the advertising providers, describe the cookies they use and explain your choices. We will also update our <a href="{{ route('terms') }}">Terms of Use</a> and inform users on the Site before any advertising is enabled. Where the law requires it (for example in the European Economic Area, the United Kingdom and Switzerland), we will ask for your consent before any advertising cookies are used.</p>
 
     <h2>How we use information</h2>
     <ul>
         <li>to operate, maintain and improve the Site;</li>
         <li>to respond to messages you send us;</li>
-        <li>to show advertising that helps keep the Site free;</li>
         <li>to protect the Site against abuse and comply with legal obligations.</li>
     </ul>
     <p>We do not sell your personal information.</p>
 
     <h2>Legal bases (EEA and UK visitors)</h2>
-    <p>We process personal data on the basis of your consent (advertising cookies), our legitimate interests (running and securing the Site, answering enquiries) and legal obligations.</p>
+    <p>We process personal data on the basis of our legitimate interests (running and securing the Site, answering enquiries) and legal obligations. If we later introduce processing that relies on your consent, such as advertising cookies, we will ask for that consent first.</p>
 
     <h2>How long we keep information</h2>
     <p>Contact messages are deleted automatically {{ \App\Models\ContactMessage::retentionDays() }} days after we receive them. Server logs are kept for a limited period for security purposes.</p>

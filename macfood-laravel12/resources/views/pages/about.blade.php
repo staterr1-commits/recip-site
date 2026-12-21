@@ -18,13 +18,13 @@
 
     <h2>Editorial policy</h2>
     <h3>Sources and credit</h3>
-    <p>We record where each recipe comes from and credit the source on the recipe page. Our initial collection is based on recipe data from TheMealDB. We are reviewing this collection, and recipes are published for search engines only after their content and rights have been checked.</p>
+    <p>We record where each recipe comes from and credit the source on the recipe page. Our collection includes transcriptions of historical cookbooks from open digital archives. We are reviewing the origin of every recipe in the collection, and recipes are published for search engines only after their source, content and rights have been checked.</p>
 
     <h3>Accuracy and corrections</h3>
     <p>We aim to keep ingredients and instructions accurate and easy to follow. If you spot a mistake, a missing step or an unclear instruction, please <a href="{{ route('contact') }}">tell us</a> — we review every report and correct errors as quickly as we can.</p>
 
     <h3>Independence and advertising</h3>
-    <p>The Site is supported by advertising. Ads are clearly separated from recipe content, and advertisers have no influence over which recipes we publish or how we describe them. We do not publish paid or sponsored recipes without labelling them clearly.</p>
+    <p>The Site does not currently show advertisements. Google AdSense is not enabled. If we decide to introduce advertising in the future, we will first update our <a href="{{ route('terms') }}">Terms of Use</a> and <a href="{{ route('privacy') }}">Privacy Policy</a> and inform users on the Site before any advertising is enabled. Any advertising would be clearly separated from recipe content, and advertisers would have no influence over which recipes we publish or how we describe them. We do not publish paid or sponsored recipes without labelling them clearly.</p>
 
     <h3>Health and safety</h3>
     <p>Recipes are for general information and are not medical or nutritional advice. Please check ingredients for allergens and follow safe food-handling practices.</p>

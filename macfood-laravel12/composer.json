@@ -35,8 +35,8 @@
         "setup": [
             "composer install",
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
-            "@php artisan key:generate",
-            "@php artisan migrate --force",
+            "@php -r \"if (is_file('.env') === false) { echo 'setup: .env not found - APP_KEY was not generated.'.PHP_EOL; } elseif (preg_match_all('/^APP_KEY=/m', file_get_contents('.env')) !== 1) { echo 'setup: .env must contain exactly one APP_KEY line - left unchanged. Fix it, then run: php artisan key:generate'.PHP_EOL; } elseif (preg_match('/^APP_KEY=[ \\t]*(\\x22\\x22|\\x27\\x27)?[ \\t]*(?=\\r?$)/m', file_get_contents('.env')) !== 1) { echo 'setup: APP_KEY is not empty in .env - left unchanged.'.PHP_EOL; } elseif (file_put_contents('.env', preg_replace('/^APP_KEY=[ \\t]*(\\x22\\x22|\\x27\\x27)?[ \\t]*(?=\\r?$)/m', 'APP_KEY=base64:'.base64_encode(random_bytes(32)), file_get_contents('.env'), 1)) === false) { echo 'setup: could not write .env - APP_KEY was not generated.'.PHP_EOL; exit(1); } else { echo 'setup: APP_KEY was empty - a new key was written to .env.'.PHP_EOL; }\"",
+            "@php -r \"echo 'setup: database migrations were NOT run. Check DB_CONNECTION and DB_DATABASE in .env, then run them yourself: php artisan migrate'.PHP_EOL;\"",
             "npm install",
             "npm run build"
         ],
