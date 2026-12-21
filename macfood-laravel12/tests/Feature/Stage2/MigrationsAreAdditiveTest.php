@@ -16,10 +16,10 @@ class MigrationsAreAdditiveTest extends TestCase
 {
     private const CONNECTION = 'stage2_migration_check';
 
-    private const NEW_TABLES = ['bibliographic_sources', 'persons', 'evidence_items', 'source_contributors', 'bibliographic_reviews', 'rights_components', 'rights_assessments', 'publication_permissions', 'editorial_decisions'];
+    private const NEW_TABLES = ['bibliographic_sources', 'persons', 'evidence_items', 'source_contributors', 'bibliographic_reviews', 'rights_components', 'rights_assessments', 'publication_permissions', 'editorial_decisions', 'seo_audit_runs', 'seo_audit_issues'];
 
-    /** Stage 2 (7 migrations) and package B1 (1 migration). */
-    private const ADDITIVE_MIGRATIONS = 8;
+    /** Stage 2 (7 migrations), package B1 (1 migration) and stage E1 (1 migration). */
+    private const ADDITIVE_MIGRATIONS = 9;
 
     public function test_up_and_down(): void
     {
@@ -47,6 +47,7 @@ class MigrationsAreAdditiveTest extends TestCase
 
         $this->assertSame(0, Artisan::call('migrate', ['--database' => self::CONNECTION, '--force' => true]));
         $this->assertTrue($schema->hasTable('publication_permissions'));
+        $this->assertTrue($schema->hasTable('seo_audit_issues'));
 
         DB::purge(self::CONNECTION);
     }
