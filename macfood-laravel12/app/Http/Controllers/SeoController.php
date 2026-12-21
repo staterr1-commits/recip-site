@@ -99,9 +99,12 @@ class SeoController extends Controller
     {
         $rows = $this->page($this->recipeQuery(), $page, ['id', 'slug', 'updated_at']);
 
-        return $this->xml('seo.sitemap', ['urls' => $rows->map(fn (Recipe $r) => [
-            'loc' => route('recipes.show', $r), 'lastmod' => $r->updated_at, 'priority' => '0.6',
-        ])]);
+        // A recipe whose stored slug gives no URL (e.g. empty) has no page: it is
+        // left out, like archive records with an invalid URL part below.
+        return $this->xml('seo.sitemap', ['urls' => $rows
+            ->map(fn (Recipe $r) => ['loc' => $r->pageUrl(), 'lastmod' => $r->updated_at, 'priority' => '0.6'])
+            ->filter(fn (array $u) => $u['loc'] !== null)
+            ->values()]);
     }
 
     public function archiveRecipes(int $page): Response

@@ -8,6 +8,7 @@ use App\Support\Publication\PublicationGate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Routing\Exceptions\UrlGenerationException;
 
 /**
  * A recipe from the open-recipe-archive pilot. Records are imported as
@@ -200,6 +201,27 @@ class ArchiveRecipe extends Model
     public function collectionUrl(): string
     {
         return route('archive-recipes.collection', ['collection' => $this->collection]);
+    }
+
+    /**
+     * URL of the record page, or null when the stored collection or slug does
+     * not fit the route ([a-z0-9-]+, as the sitemap requires), for example an
+     * empty slug: route() fails on an empty part and would build a dead link
+     * for any other invalid one. Nothing is generated or changed: such a
+     * record has no page and no link.
+     */
+    public function pageUrl(): ?string
+    {
+        foreach (['collection', 'source_slug'] as $part) {
+            if (preg_match('/^[a-z0-9-]+$/', (string) $this->getRawOriginal($part)) !== 1) {
+                return null;
+            }
+        }
+        try {
+            return $this->url();
+        } catch (UrlGenerationException) {
+            return null;
+        }
     }
 
     public function url(): string

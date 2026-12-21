@@ -5,9 +5,12 @@
     $attribution = $recipe->attribution();
     $year = $attribution->editionYearForDisplay();
     $book = $attribution->titleForDisplay();
+    // A record whose stored collection or slug gives no URL is shown without a link.
+    $url = $recipe->pageUrl();
+    $tag = $url !== null ? 'a' : 'div';
 @endphp
 <article class="group bg-white rounded-xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-md transition">
-    <a href="{{ $recipe->url() }}" class="block focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
+    <{{ $tag }} @if ($url !== null) href="{{ $url }}" @endif class="block focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
         <x-recipe-placeholder :seed="$recipe->collection" :label="$recipe->displayTitle()" class="aspect-[16/10]" />
         <div class="p-4">
             <div class="flex flex-wrap gap-2 text-xs font-semibold">
@@ -19,5 +22,5 @@
                 <p class="mt-1 text-sm text-stone-500 break-words">{{ $book }}</p>
             @endif
         </div>
-    </a>
+    </{{ $tag }}>
 </article>

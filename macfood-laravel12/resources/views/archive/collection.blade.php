@@ -22,9 +22,12 @@
                     $attribution = $recipe->attribution();
                     $year = $attribution->editionYearForDisplay();
                     $book = $attribution->titleForDisplay();
+                    // A record whose stored slug gives no URL is listed without a link.
+                    $url = $recipe->pageUrl();
+                    $tag = $url !== null ? 'a' : 'div';
                 @endphp
                 <li>
-                    <a href="{{ $recipe->url() }}" class="block h-full rounded-xl border border-stone-200 bg-white p-4 shadow-sm hover:shadow-md hover:border-amber-300 transition">
+                    <{{ $tag }} @if ($url !== null) href="{{ $url }}" @endif class="block h-full rounded-xl border border-stone-200 bg-white p-4 shadow-sm hover:shadow-md hover:border-amber-300 transition">
                         @if ($year)
                             <span class="block text-xs font-semibold uppercase tracking-wide text-amber-700">{{ $year }}</span>
                         @endif
@@ -32,7 +35,7 @@
                         @if ($book)
                             <span class="mt-1 block text-sm text-stone-500 break-words">{{ $book }}</span>
                         @endif
-                    </a>
+                    </{{ $tag }}>
                 </li>
             @endforeach
         </ul>

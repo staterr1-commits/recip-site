@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Routing\Exceptions\UrlGenerationException;
 
 /**
  * "status" is the editorial state only (draft | in_review | published |
@@ -164,6 +165,20 @@ class Recipe extends Model
     public function isPublished(): bool
     {
         return $this->status === self::STATUS_PUBLISHED;
+    }
+
+    /**
+     * URL of the recipe page, or null when no URL can be built from the
+     * stored slug (for example an empty slug). The slug is never generated or
+     * changed here: such a record simply has no page and no link.
+     */
+    public function pageUrl(): ?string
+    {
+        try {
+            return route('recipes.show', $this);
+        } catch (UrlGenerationException) {
+            return null;
+        }
     }
 
     public function isIndexable(): bool
