@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Stage E1 — local technical SEO auditor ($0 mode).
+ * Stage E1 — local technical SEO auditor ($0 mode). Stage E2.1 below.
  *
  * The auditor is off by default and runs only when a person starts it with
  * "php artisan seo:audit" while it is enabled. It never sends a request to
@@ -31,5 +31,46 @@ return [
         // Length guidelines (characters) for the HTML title and meta description.
         'title_length' => ['min' => 10, 'max' => 65],
         'description_length' => ['min' => 50, 'max' => 160],
+    ],
+
+    /*
+     * Stage E2.1 — SEO Intelligence Core ($0 mode). Off by default. It reads
+     * completed runs of the E1 auditor, keeps evidence-based recommendations
+     * for people to decide on, and writes only to seo_intel_runs,
+     * seo_recommendations and seo_recommendation_events. No request leaves
+     * the application, no AI service is called, no public content changes.
+     */
+    'intel' => [
+        'enabled' => filter_var(env('SEO_AI_INTEL_ENABLED', false), FILTER_VALIDATE_BOOL),
+
+        'algorithm_version' => 'e2.1',
+
+        // E1 rule versions whose runs may be analysed. A fix is only verified
+        // between two runs of the same version (same set of checks).
+        'compatible_audit_versions' => ['e1.1'],
+
+        /*
+         * Global E1 codes whose disappearance after DONE may count as a
+         * verified fix. A code is listed only after reading its check: it must
+         * be global and depend neither on the sample of pages nor on the
+         * publication gate. Reviewed for e1.1 (RobotsSitemapCheck::robots and
+         * SeoController::robots): robots.txt is requested first in every
+         * completed run, independently of the gate. A code is confirmed only
+         * when its subject is the robots.txt URL and none of the codes in
+         * requires_absent (signs that the check stopped early) is present.
+         *
+         * Not listed on purpose: sitemap_* (the set of sitemap files depends
+         * on the records the gate allows) and every page or record code.
+         */
+        'confirmable_global_codes' => [
+            'robots_unavailable' => ['group' => 'robots_sitemap', 'subject_route' => 'robots', 'requires_absent' => []],
+            'robots_blocks_site' => ['group' => 'robots_sitemap', 'subject_route' => 'robots', 'requires_absent' => ['robots_unavailable']],
+            'robots_content_type' => ['group' => 'robots_sitemap', 'subject_route' => 'robots', 'requires_absent' => ['robots_unavailable']],
+            'robots_sitemap_missing' => ['group' => 'robots_sitemap', 'subject_route' => 'robots', 'requires_absent' => ['robots_unavailable']],
+            'robots_sitemap_not_local' => ['group' => 'robots_sitemap', 'subject_route' => 'robots', 'requires_absent' => ['robots_unavailable']],
+        ],
+
+        // Examples kept per NOT_VERIFIED reason in seo_intel_runs.not_verified.
+        'max_examples' => 20,
     ],
 ];
