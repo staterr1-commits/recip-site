@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ArchiveRecipe;
+use App\Models\CatalogTheme;
 use App\Models\Category;
 use App\Models\Cuisine;
 use App\Models\PublicationPermission;
 use App\Models\Recipe;
+use App\Support\Catalog\CatalogDirectory;
 use App\Support\Search\RecipeSearch;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -40,6 +43,13 @@ class RecipeController extends Controller
             'categories' => Category::orderBy('name')->get(),
             'cuisines' => Cuisine::withCount(['recipes' => fn ($query) => $query->visibleOnSite(PublicationPermission::SCOPE_LISTING)])->orderByDesc('recipes_count')->orderBy('name')->limit(12)->get(),
             'isFiltered' => $q !== '' || $category || $cuisine,
+            'regions' => CatalogDirectory::regions(),
+            'popular' => CatalogDirectory::popular(8),
+            'historicalTotal' => CatalogDirectory::totalVisible(),
+            'themes' => CatalogTheme::query()->visible()->orderBy('position')->orderBy('title')->limit(5)->get(),
+            'historical' => ArchiveRecipe::query()->visibleOnSite(PublicationPermission::SCOPE_LISTING)
+                ->select(array_map(fn ($c) => 'archive_recipes.'.$c, ArchiveRecipe::LISTING_COLUMNS))
+                ->with('bibliographicSource')->orderByDesc('archive_recipes.id')->limit(8)->get(),
         ]);
     }
 

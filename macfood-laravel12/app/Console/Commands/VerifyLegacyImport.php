@@ -71,7 +71,7 @@ class VerifyLegacyImport extends Command
         $this->table(['Check', 'Matching', 'Of'], collect($checks)->map(fn ($n, $k) => [$k, $n, $total])->values()->all());
         $this->line("Recipes in dump: {$total}; recipes in database: ".Recipe::count());
         $this->line("Ingredient lines in dump: {$ingredientLinesDump}; ingredient rows in database: {$ingredientRowsDb}");
-        $this->line("Image URLs in dump: ".collect($rows)->filter(fn ($r) => $r['thumb'] !== '')->count()."; in database: {$images}");
+        $this->line('Image URLs in dump: '.collect($rows)->filter(fn ($r) => $r['thumb'] !== '')->count()."; in database: {$images}");
         $this->line('Dump sha256: '.$reader->sha256());
 
         $extra = Recipe::whereNotIn('legacy_id', collect($rows)->pluck('id')->map(fn ($v) => (int) $v))->count();

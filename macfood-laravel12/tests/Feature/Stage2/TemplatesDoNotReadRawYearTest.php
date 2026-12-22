@@ -34,6 +34,12 @@ class TemplatesDoNotReadRawYearTest extends TestCase
         'Console/Commands/AttributionReview.php',
         'Support/Legacy/LegacyDumpReader.php',
         'Support/Archive/ArchiveZipReader.php',
+        'Support/Archive/CatalogRecord.php',              // full-catalog import (copies archive values, never displays)
+        'Console/Commands/ArchiveCatalogVerify.php',      // full-catalog verification against the archive (never displays)
+        'Content/Pipeline/BriefBuilder.php',               // E8: lists raw author/year as facts the AI must NOT write (never displays)
+        'Content/Pipeline/Checks/FactCheck.php',           // E8: records provenance fields in the run log (never displays)
+        'Content/Registry/SourceFields.php',               // E8.2: the registry's only reader of source claims (never displays)
+        'Support/Catalog/ArchiveClaims.php',              // admin-only, labelled "archive claim, unverified"; public pages never use it
     ];
 
     public function test_views_never_read_raw_source_fields(): void

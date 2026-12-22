@@ -3,11 +3,15 @@
 namespace App\Models;
 
 use App\Support\Archive\ArchiveZipReader;
+use App\Support\Archive\CatalogRecord;
 use App\Support\Attribution\AttributionPresenter;
+use App\Support\Media\RecipeImage;
 use App\Support\Publication\PublicationGate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Routing\Exceptions\UrlGenerationException;
 
 /**
@@ -76,10 +80,13 @@ class ArchiveRecipe extends Model
     {
         $d = $rec['data'];
         $parsed = ArchiveZipReader::parseBody((string) ($d['body'] ?? ''));
+        // Records of metadata-only sources are stored without text.
+        $group = config('archive_catalog.sources.'.$rec['collection'].'|'.($d['source_title'] ?? '').'.group');
+        $textless = in_array($group, (array) config('archive_catalog.metadata_only_groups', []), true);
 
         return [
-            $rec['collection'], $d['slug'] ?? null, $rec['sha256'], $d['title'] ?? null, $d['body'] ?? null,
-            $parsed['ingredients'], $parsed['directions'],
+            $rec['collection'], $d['slug'] ?? null, $rec['sha256'], $d['title'] ?? null, $textless ? null : ($d['body'] ?? null),
+            $textless ? null : $parsed['ingredients'], $textless ? null : $parsed['directions'],
             ($d['author'] ?? '') !== '' ? $d['author'] : null, $d['source_title'] ?? null,
             isset($d['source_year']) ? (string) $d['source_year'] : null, $d['source_url'] ?? null, $d['license'] ?? null,
         ];
@@ -95,7 +102,7 @@ class ArchiveRecipe extends Model
      */
     public const LISTING_COLUMNS = [
         'id', 'collection', 'source_slug', 'title', 'title_original',
-        'bibliographic_source_id', 'status',
+        'bibliographic_source_id', 'status', 'culture',
     ];
 
     protected $fillable = [
@@ -104,6 +111,7 @@ class ArchiveRecipe extends Model
         'duplicate_group', 'similar_to', 'quality_flags', 'incomplete_reasons', 'needs_review',
         'source_author', 'source_title', 'source_year', 'source_url',
         'license_claimed', 'rights_group', 'rights_basis_us', 'rights_basis_eu', 'text_layer', 'editor_credit',
+        'culture', 'collection_name', 'source_tags', 'source_year_num', 'content_sha256', 'content_policy', 'exclusion_reason',
     ];
 
     protected function casts(): array
@@ -121,6 +129,9 @@ class ArchiveRecipe extends Model
             'recipe_year' => 'integer',
             'integrity_checked_at' => 'datetime',
             'published_at' => 'datetime',
+            'source_tags' => 'array',
+            'source_year_num' => 'integer',
+            'duplicate_of_id' => 'integer',
         ];
     }
 
@@ -138,6 +149,33 @@ class ArchiveRecipe extends Model
     public function batch(): BelongsTo
     {
         return $this->belongsTo(ArchiveImportBatch::class, 'batch_id');
+    }
+
+    public function duplicateOf(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'duplicate_of_id');
+    }
+
+    public function editions(): HasMany
+    {
+        return $this->hasMany(RecipeEdition::class)->orderByDesc('version');
+    }
+
+    public function mediaAttachments(): MorphMany
+    {
+        return $this->morphMany(MediaAttachment::class, 'attachable');
+    }
+
+    /** The record keeps metadata only: no text may be shown or published. */
+    public function isMetadataOnly(): bool
+    {
+        return $this->content_policy === CatalogRecord::METADATA_ONLY;
+    }
+
+    public function cultureLabel(): ?string
+    {
+        return $this->culture === null ? null
+            : (config('archive_catalog.cultures.'.$this->culture) ?? ucwords(str_replace('-', ' ', (string) $this->culture)));
     }
 
     public function bibliographicSource(): BelongsTo
@@ -195,6 +233,7 @@ class ArchiveRecipe extends Model
     public static function labelForCollection(string $collection): string
     {
         return config('macfood.archive_collections.'.$collection)
+            ?? config('archive_catalog.collections.'.$collection.'.name')
             ?? ucwords(str_replace('-', ' ', $collection));
     }
 
@@ -298,6 +337,10 @@ class ArchiveRecipe extends Model
                 $this->directionSteps()
             ),
         ];
+        // An image only with cleared rights and an approved ALT text (Г-31).
+        if (($image = RecipeImage::for($this)) !== null) {
+            $data['image'] = [$image->url];
+        }
         if ($a->hasSource()) {
             $data['isBasedOn'] = array_filter([
                 '@type' => 'Book',

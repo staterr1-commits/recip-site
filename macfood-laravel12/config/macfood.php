@@ -92,6 +92,16 @@ return [
             'archive_print_translation' => [
                 'original_text', 'translation', 'editorial_additions', 'notes', 'illustrations', 'digital_edition', 'metadata',
             ],
+            /*
+             * archive_print_text_only: a printed book of which MacFood shows
+             * the text only (original wording + the open-recipe-archive
+             * restructuring), never scans or illustrations (E3, risk R-8).
+             * Defined, not assigned: a source gets it only by a person's
+             * decision in source_profiles below.
+             */
+            'archive_print_text_only' => [
+                'original_text', 'editorial_additions', 'digital_edition', 'metadata',
+            ],
             'legacy_themealdb' => [
                 'original_text', 'editorial_additions', 'illustrations', 'digital_edition', 'metadata',
             ],

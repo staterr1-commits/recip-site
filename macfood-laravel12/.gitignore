@@ -36,3 +36,9 @@ Thumbs.db
 /database/data/attribution_evidence/v3_2026-12-15/ia_culinaryjottings00kenn.json
 /database/data/attribution_evidence/v3_2026-12-15/ia_indiancookeryboo00unse.json
 /database/data/attribution_evidence/v3_2026-12-15/ia_lacuisinecreolec00hear.json
+
+# Lighthouse CI reports (local only)
+/storage/lighthouse
+/.lighthouseci
+/test-results
+/playwright-report

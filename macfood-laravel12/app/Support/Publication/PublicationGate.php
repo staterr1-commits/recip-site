@@ -8,6 +8,7 @@ use App\Models\PublicationPermission;
 use App\Models\Recipe;
 use App\Models\RightsAssessment;
 use App\Models\RightsComponent;
+use App\Support\Archive\CatalogRecord;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
@@ -55,6 +56,14 @@ final class PublicationGate
         }
         if ($recipe instanceof ArchiveRecipe && (bool) $recipe->needs_review) {
             $reasons[] = 'needs_review_open';
+        }
+        // A record kept as metadata only, or excluded from the catalog
+        // (non-food, duplicate), can never be published.
+        if ($recipe instanceof ArchiveRecipe && $recipe->content_policy !== CatalogRecord::FULL_TEXT) {
+            $reasons[] = 'content_metadata_only';
+        }
+        if ($recipe instanceof ArchiveRecipe && $recipe->exclusion_reason !== null) {
+            $reasons[] = 'catalog_excluded';
         }
         if ($recipe->integrity_status !== 'ok') {
             $reasons[] = 'integrity_not_ok';
@@ -175,7 +184,9 @@ final class PublicationGate
             ->where("{$table}.integrity_status", 'ok')
             ->whereNotNull("{$table}.bibliographic_source_id");
         if ($model instanceof ArchiveRecipe) {
-            $query->where("{$table}.needs_review", false);
+            $query->where("{$table}.needs_review", false)
+                ->where("{$table}.content_policy", CatalogRecord::FULL_TEXT)
+                ->whereNull("{$table}.exclusion_reason");
         }
 
         // 4. The newest permission row of the record is "granted" for this scope.

@@ -1,70 +1,121 @@
 @extends('layouts.app')
 
 @section('canonical', $isFiltered ? route('home') : url()->current().($recipes->currentPage() > 1 ? '?page='.$recipes->currentPage() : ''))
+@section('description', 'Historical recipes from old cookbooks of 31 cuisines, with the source of every recipe, and simple modern recipes. Search, browse by cuisine or collection.')
 @if ($isFiltered)
     @section('robots', 'noindex,follow')
 @endif
+@unless ($isFiltered || $recipes->currentPage() > 1)
+    @push('head')
+        <script type="application/ld+json">{!! \App\Support\Seo\StructuredData::encode(\App\Support\Seo\StructuredData::site()) !!}</script>
+    @endpush
+@endunless
+
+@php
+    $chip = fn (bool $on) => 'mf-chip'.($on ? ' is-on' : '');
+@endphp
 
 @section('content')
-    <section class="bg-gradient-to-b from-orange-50 to-stone-50 border-b border-stone-200">
-        <div class="max-w-6xl mx-auto px-4 py-12">
-            <h1 class="text-3xl md:text-4xl font-bold text-stone-900">Simple recipes from around the world</h1>
-            <p class="mt-3 max-w-2xl text-stone-600">Clear ingredient lists and step-by-step instructions. Pick a category or cuisine, or search for a dish or ingredient.</p>
-            <div class="mt-6">
-                @include('partials.search-form', [
-                    'action' => route('home'),
-                    'q' => $q,
-                    'keep' => ['category' => $activeCategory?->slug, 'cuisine' => $activeCuisine?->slug],
-                ])
+    @unless ($isFiltered)
+        <section class="mf-hero">
+            <div class="mf-wrap">
+                <p class="mf-kicker">Historical recipe archive</p>
+                <h1 class="mf-h1">What would you like to cook today?</h1>
+                <p class="mf-lead">Recipes from historical cookbooks of {{ count(config('archive_catalog.cultures')) }} cuisines — transcribed, searchable and ready to read at the stove.</p>
+                <form class="mf-bigsearch" action="{{ route('search') }}" method="GET" role="search">
+                    <label for="home-q" class="sr-only">Search recipes</label>
+                    <svg class="mf-icon" viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <input id="home-q" name="q" type="search" maxlength="100" autocomplete="off" data-suggest="{{ route('search.suggest') }}" placeholder="Dumplings, gingerbread, fish soup…">
+                    <button class="mf-btn" type="submit">Search</button>
+                </form>
+                @if ($popular)
+                    <div class="mf-chips mf-quick" aria-label="Popular cuisines">
+                        @foreach ($popular as $c)<a class="mf-chip" href="{{ $c->url }}">{{ $c->label }}</a>@endforeach
+                        <a class="mf-chip" href="{{ route('archive-recipes.cuisines') }}" style="color:var(--mf-gold2)">All cuisines →</a>
+                    </div>
+                @endif
+                <div class="mf-stats" aria-label="The archive in numbers">
+                    @if ($historicalTotal > 0)<div><b>{{ number_format($historicalTotal) }}</b>historical {{ \Illuminate\Support\Str::plural('recipe', $historicalTotal) }}</div>@endif
+                    <div><b>{{ count(config('archive_catalog.cultures')) }}</b>cuisines</div>
+                    <div><b>{{ count(config('archive_catalog.collections')) }}</b>collections</div>
+                </div>
             </div>
-            @if ($q !== '')
-                <p class="mt-2 text-sm text-stone-500">Words shorter than {{ \App\Support\Search\SearchTerms::MIN_WORD_LENGTH }} letters, numbers and common words such as “the”, “and” or “with” are ignored.</p>
+        </section>
+
+        <div class="mf-wrap">
+            @if ($themes->isNotEmpty())
+                <section class="mf-sec" aria-labelledby="h-themes">
+                    <div class="mf-sec-h"><h2 id="h-themes" class="mf-h2">Themed collections</h2><a href="{{ route('archive-recipes.index') }}">All collections →</a></div>
+                    <div @class(['mf-themes', 'is-few' => $themes->count() < 5])>
+                        @foreach ($themes as $theme)
+                            <a class="mf-theme" href="{{ $theme->url() }}">
+                                <span class="mf-tag">Collection</span>
+                                <h3>{{ $theme->title }}</h3>
+                                @if ($theme->summary)<p>{{ $theme->summary }}</p>@endif
+                            </a>
+                        @endforeach
+                    </div>
+                </section>
             @endif
+
+            <section class="mf-sec" aria-labelledby="h-cuisines">
+                <div class="mf-sec-h"><h2 id="h-cuisines" class="mf-h2">Cuisines of the world</h2><a href="{{ route('archive-recipes.cuisines') }}">All cuisines →</a></div>
+                @include('archive.partials.regions', ['regions' => $regions])
+            </section>
+
+            <section class="mf-sec" aria-labelledby="h-latest">
+                <div class="mf-sec-h"><h2 id="h-latest" class="mf-h2">From the historical archive</h2>@if ($historical->isNotEmpty())<a href="{{ route('archive-recipes.browse') }}">Browse all →</a>@endif</div>
+                @if ($historical->isEmpty())
+                    <div class="mf-empty"><b>Historical recipes are being prepared.</b>They will appear here once each source has been checked.</div>
+                @else
+                    <ul class="mf-grid">@foreach ($historical as $recipe)<li><x-historical-recipe-card :recipe="$recipe" /></li>@endforeach</ul>
+                @endif
+            </section>
         </div>
-    </section>
+    @endunless
 
-    <div class="max-w-6xl mx-auto px-4 py-8">
-        <section aria-labelledby="filter-categories">
-            <h2 id="filter-categories" class="text-sm font-semibold uppercase tracking-wide text-stone-500">Categories</h2>
-            <div class="mt-3 flex flex-wrap gap-2">
-                <a href="{{ route('home', array_filter(['q' => $q, 'cuisine' => $activeCuisine?->slug])) }}"
-                   @class(['rounded-full border px-3 py-1 text-sm', 'border-orange-600 bg-orange-600 text-white' => ! $activeCategory, 'border-stone-300 bg-white hover:border-orange-400' => $activeCategory])>All</a>
+    <div class="mf-wrap">
+        <section id="modern-recipes" @class(['mf-sec' => ! $isFiltered]) aria-labelledby="recipes-heading">
+            @if ($isFiltered)
+                <nav class="mf-crumbs" aria-label="Breadcrumb"><a href="{{ route('home') }}">Home</a> / <span aria-current="page">Modern recipes</span></nav>
+            @endif
+            <div class="mf-sec-h">
+                <h2 id="recipes-heading" class="mf-h2">@if ($isFiltered) Matching recipes @else Modern recipes @endif</h2>
+                <p class="mf-muted" style="margin:0">{{ number_format($recipes->total()) }} {{ \Illuminate\Support\Str::plural('recipe', $recipes->total()) }}</p>
+            </div>
+            @include('partials.search-form', [
+                'action' => route('home'),
+                'id' => 'modern-q',
+                'q' => $q,
+                'placeholder' => 'Search modern recipes…',
+                'keep' => ['category' => $activeCategory?->slug, 'cuisine' => $activeCuisine?->slug],
+            ])
+            @if ($q !== '')
+                <p class="mf-muted" style="font-size:14px;margin-top:-8px">Words shorter than {{ \App\Support\Search\SearchTerms::MIN_WORD_LENGTH }} letters, numbers and common words such as “the”, “and” or “with” are ignored.</p>
+            @endif
+            <div class="mf-chips" aria-label="Categories" style="margin-bottom:10px">
+                <a href="{{ route('home', array_filter(['q' => $q, 'cuisine' => $activeCuisine?->slug])) }}#modern-recipes" class="{{ $chip(! $activeCategory) }}" @if (! $activeCategory) aria-current="true" @endif>All categories</a>
                 @foreach ($categories as $category)
-                    @php $on = $activeCategory?->is($category); @endphp
-                    <a href="{{ route('home', array_filter(['q' => $q, 'category' => $category->slug, 'cuisine' => $activeCuisine?->slug])) }}"
-                       @class(['rounded-full border px-3 py-1 text-sm', 'border-orange-600 bg-orange-600 text-white' => $on, 'border-stone-300 bg-white hover:border-orange-400' => ! $on])>{{ $category->name }}</a>
+                    @php $on = (bool) $activeCategory?->is($category); @endphp
+                    <a href="{{ route('home', array_filter(['q' => $q, 'category' => $category->slug, 'cuisine' => $activeCuisine?->slug])) }}#modern-recipes" class="{{ $chip($on) }}" @if ($on) aria-current="true" @endif>{{ $category->name }}</a>
                 @endforeach
             </div>
-        </section>
-
-        <section aria-labelledby="filter-cuisines" class="mt-6">
-            <h2 id="filter-cuisines" class="text-sm font-semibold uppercase tracking-wide text-stone-500">Popular cuisines</h2>
-            <div class="mt-3 flex flex-wrap gap-2">
-                <a href="{{ route('home', array_filter(['q' => $q, 'category' => $activeCategory?->slug])) }}"
-                   @class(['rounded-full border px-3 py-1 text-sm', 'border-stone-800 bg-stone-800 text-white' => ! $activeCuisine, 'border-stone-300 bg-white hover:border-stone-500' => $activeCuisine])>All</a>
+            <div class="mf-chips" aria-label="Cuisines" style="margin-bottom:22px">
+                <a href="{{ route('home', array_filter(['q' => $q, 'category' => $activeCategory?->slug])) }}#modern-recipes" class="{{ $chip(! $activeCuisine) }}" @if (! $activeCuisine) aria-current="true" @endif>All cuisines</a>
                 @foreach ($cuisines as $cuisine)
-                    @php $on = $activeCuisine?->is($cuisine); @endphp
-                    <a href="{{ route('home', array_filter(['q' => $q, 'category' => $activeCategory?->slug, 'cuisine' => $cuisine->slug])) }}"
-                       @class(['rounded-full border px-3 py-1 text-sm', 'border-stone-800 bg-stone-800 text-white' => $on, 'border-stone-300 bg-white hover:border-stone-500' => ! $on])>{{ $cuisine->name }}</a>
+                    @php $on = (bool) $activeCuisine?->is($cuisine); @endphp
+                    <a href="{{ route('home', array_filter(['q' => $q, 'category' => $activeCategory?->slug, 'cuisine' => $cuisine->slug])) }}#modern-recipes" class="{{ $chip($on) }}" @if ($on) aria-current="true" @endif>{{ $cuisine->name }}</a>
                 @endforeach
-                <a href="{{ route('cuisines.index') }}" class="px-3 py-1 text-sm font-medium text-orange-700 hover:underline">All cuisines →</a>
             </div>
+            @include('partials.recipe-grid', ['recipes' => $recipes])
         </section>
 
-        <section aria-labelledby="recipes-heading" class="mt-10">
-            <div class="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 id="recipes-heading" class="text-2xl font-bold text-stone-900">
-                    @if ($isFiltered)
-                        Matching recipes
-                    @else
-                        All recipes
-                    @endif
-                </h2>
-                <p class="text-sm text-stone-500">{{ number_format($recipes->total()) }} {{ \Illuminate\Support\Str::plural('recipe', $recipes->total()) }}</p>
-            </div>
-            <div class="mt-6">
-                @include('partials.recipe-grid', ['recipes' => $recipes])
-            </div>
-        </section>
+        @unless ($isFiltered)
+            <section class="mf-trust" aria-label="How we work with sources">
+                <div><b>From real cookbooks</b><p>Every historical recipe is a transcription of an old book. The source is shown on each page.</p></div>
+                <div><b>Original text kept</b><p>Editors may modernise spelling in a separate edition. The original transcription is never changed.</p></div>
+                <div><b>Only confirmed facts</b><p>We show an author or a year only once it is confirmed, and never invent times, servings or images.</p></div>
+            </section>
+        @endunless
     </div>
 @endsection

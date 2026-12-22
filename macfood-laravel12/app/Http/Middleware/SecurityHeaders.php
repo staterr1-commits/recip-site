@@ -17,6 +17,8 @@ use Symfony\Component\HttpFoundation\Response;
  * When the Vite dev server runs (public/hot), its origin is allowed so local
  * development keeps working; production builds never have that file.
  * HSTS only for HTTPS requests in production.
+ * Cross-Origin-Resource-Policy: other sites cannot embed our resources.
+ * X-Powered-By is removed (no PHP version disclosure).
  */
 class SecurityHeaders
 {
@@ -31,6 +33,13 @@ class SecurityHeaders
         $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()');
         $headers->set('Cross-Origin-Opener-Policy', 'same-origin');
+        $headers->set('Cross-Origin-Resource-Policy', 'same-origin');
+        // No server or framework versions in responses (OWASP ASVS: information disclosure).
+        // PHP adds X-Powered-By itself when expose_php is on; remove it here too.
+        $headers->remove('X-Powered-By');
+        if (! headers_sent()) {
+            header_remove('X-Powered-By');
+        }
 
         if ($request->isSecure() && app()->environment('production')) {
             $headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');

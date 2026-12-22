@@ -5,20 +5,20 @@
     $canonical = trim($__env->yieldContent('canonical')) ?: url()->current();
     $robots = trim($__env->yieldContent('robots')) ?: 'index,follow';
     // Ads only after a separate decision of the owner (macfood.adsense_allowed).
-    $adsenseClient = config('macfood.adsense_allowed') === true ? config('macfood.adsense_client') : null;
-    $nav = [
-        ['label' => 'Home', 'route' => 'home', 'active' => 'home'],
-        ['label' => 'Categories', 'route' => 'categories.index', 'active' => 'categories.*'],
-        ['label' => 'Cuisines', 'route' => 'cuisines.index', 'active' => 'cuisines.*'],
-        ['label' => 'Historical recipes', 'route' => 'archive-recipes.index', 'active' => 'archive-recipes.*'],
-        ['label' => 'Search', 'route' => 'search', 'active' => 'search'],
-    ];
+    // Never on an owner preview (admin area).
+    $adsenseClient = config('macfood.adsense_allowed') === true && ! request()->is('admin/*') ? config('macfood.adsense_client') : null;
+    $nav = \App\Support\Navigation\SiteNavigation::items('primary');
+    $explore = \App\Support\Navigation\SiteNavigation::items('explore');
+    $legal = \App\Support\Navigation\SiteNavigation::items('legal');
+    $searchIcon = '<svg class="mf-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#11130e">
     <title>{{ $fullTitle }}</title>
     <meta name="description" content="{{ $description }}">
     <meta name="robots" content="{{ $robots }}">
@@ -46,66 +46,80 @@
 
     @stack('head')
 </head>
-<body class="min-h-screen flex flex-col bg-stone-50 text-stone-800 antialiased">
-    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 bg-white px-3 py-2 rounded shadow">Skip to content</a>
+<body>
+    <a href="#main" class="mf-skip">Skip to content</a>
+    @stack('banner')
 
-    <header class="bg-white border-b border-stone-200">
-        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
-            <a href="{{ route('home') }}" class="flex items-center gap-2 text-xl font-bold text-stone-900">
-                <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-orange-600 text-white" aria-hidden="true">M</span>
-                {{ config('app.name') }}
-            </a>
-            <nav aria-label="Main">
-                <ul class="flex flex-wrap gap-1 text-sm font-medium">
-                    @foreach ($nav as $item)
-                        @php $isActive = request()->routeIs($item['active']); @endphp
-                        <li>
-                            <a href="{{ route($item['route']) }}"
-                               @class([
-                                   'px-3 py-2 rounded-md block',
-                                   'bg-orange-50 text-orange-700' => $isActive,
-                                   'text-stone-600 hover:text-stone-900 hover:bg-stone-100' => ! $isActive,
-                               ])
-                               @if ($isActive) aria-current="page" @endif>{{ $item['label'] }}</a>
-                        </li>
-                    @endforeach
-                </ul>
+    <header class="mf-header">
+        <div class="mf-wrap">
+            <a href="{{ route('home') }}" class="mf-logo" aria-label="{{ config('app.name') }} home">Mac<span>Food</span></a>
+            <nav class="mf-nav" aria-label="Main">
+                @foreach ($nav as $item)
+                    <a href="{{ $item['url'] }}" @if ($item['current']) aria-current="page" @endif>{{ $item['label'] }}</a>
+                @endforeach
             </nav>
+            <form class="mf-hsearch" action="{{ route('search') }}" method="GET" role="search">
+                <label for="header-q" class="sr-only">Search recipes</label>
+                {!! $searchIcon !!}
+                <input id="header-q" name="q" type="search" maxlength="100" placeholder="Search recipes" autocomplete="off" data-suggest="{{ route('search.suggest') }}" value="{{ request()->routeIs('search') && is_string(request()->query('q')) ? request()->query('q') : '' }}">
+            </form>
+            <a class="mf-ibtn first" href="{{ route('search') }}" aria-label="Search recipes">{!! $searchIcon !!}</a>
+            <button class="mf-ibtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mf-menu" data-toggle="mf-menu">
+                <svg class="mf-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
         </div>
     </header>
 
-    <main id="main" class="flex-1">
+    <div class="mf-mnav" id="mf-menu" data-open="false" role="dialog" aria-modal="true" aria-label="Menu">
+        <div class="top">
+            <a href="{{ route('home') }}" class="mf-logo" aria-label="{{ config('app.name') }} home">Mac<span>Food</span></a>
+            <button class="mf-ibtn" type="button" aria-label="Close menu" data-close="mf-menu">
+                <svg class="mf-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+        </div>
+        <form class="mf-searchbar" action="{{ route('search') }}" method="GET" role="search">
+            <label for="menu-q" class="sr-only">Search recipes</label>
+            {!! $searchIcon !!}
+            <input id="menu-q" name="q" type="search" maxlength="100" placeholder="Search recipes" autocomplete="off" data-suggest="{{ route('search.suggest') }}">
+        </form>
+        {{-- One landmark for the whole menu (the header and footer navigation are inert while it is open). --}}
+        <nav aria-label="Menu">
+            @foreach ($nav as $item)
+                <a class="l" href="{{ $item['url'] }}" @if ($item['current']) aria-current="page" @endif>{{ $item['label'] }} <span class="mf-muted" aria-hidden="true">→</span></a>
+            @endforeach
+            <div class="mf-mnav-more">
+                <div>
+                    <h2 id="mf-menu-explore">Explore</h2>
+                    <ul aria-labelledby="mf-menu-explore">@foreach ($explore as $item)<li><a href="{{ $item['url'] }}" @if ($item['current']) aria-current="page" @endif>{{ $item['label'] }}</a></li>@endforeach</ul>
+                </div>
+                <div>
+                    <h2 id="mf-menu-legal">About &amp; legal</h2>
+                    <ul aria-labelledby="mf-menu-legal">@foreach ($legal as $item)<li><a href="{{ $item['url'] }}" @if ($item['current']) aria-current="page" @endif>{{ $item['label'] }}</a></li>@endforeach</ul>
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <main id="main">
         @yield('content')
     </main>
 
-    <footer class="mt-16 bg-stone-900 text-stone-300">
-        <div class="max-w-6xl mx-auto px-4 py-10 grid gap-8 md:grid-cols-3">
+    <footer class="mf-footer">
+        <div class="mf-wrap cols">
             <div>
-                <p class="text-lg font-semibold text-white">{{ config('app.name') }}</p>
-                <p class="mt-2 text-sm text-stone-400">Clear ingredients and step-by-step instructions, without the clutter.</p>
+                <a href="{{ route('home') }}" class="mf-logo">Mac<span>Food</span></a>
+                <p>Historical recipes transcribed from old cookbooks, with the source shown on every recipe.</p>
             </div>
-            <nav aria-label="Site">
-                <p class="text-sm font-semibold text-white">Explore</p>
-                <ul class="mt-2 space-y-1 text-sm">
-                    <li><a class="hover:text-white" href="{{ route('categories.index') }}">Categories</a></li>
-                    <li><a class="hover:text-white" href="{{ route('cuisines.index') }}">Cuisines</a></li>
-                    <li><a class="hover:text-white" href="{{ route('archive-recipes.index') }}">Historical recipes</a></li>
-                    <li><a class="hover:text-white" href="{{ route('search') }}">Search</a></li>
-                </ul>
+            <nav aria-label="Explore">
+                <h2>Explore</h2>
+                <ul>@foreach ($explore as $item)<li><a href="{{ $item['url'] }}" @if ($item['current']) aria-current="page" @endif>{{ $item['label'] }}</a></li>@endforeach</ul>
             </nav>
             <nav aria-label="Legal">
-                <p class="text-sm font-semibold text-white">About &amp; legal</p>
-                <ul class="mt-2 space-y-1 text-sm">
-                    <li><a class="hover:text-white" href="{{ route('about') }}">About</a></li>
-                    <li><a class="hover:text-white" href="{{ route('contact') }}">Contact</a></li>
-                    <li><a class="hover:text-white" href="{{ route('privacy') }}">Privacy Policy</a></li>
-                    <li><a class="hover:text-white" href="{{ route('terms') }}">Terms of Use</a></li>
-                </ul>
+                <h2>About &amp; legal</h2>
+                <ul>@foreach ($legal as $item)<li><a href="{{ $item['url'] }}" @if ($item['current']) aria-current="page" @endif>{{ $item['label'] }}</a></li>@endforeach</ul>
             </nav>
         </div>
-        <div class="border-t border-stone-800">
-            <p class="max-w-6xl mx-auto px-4 py-4 text-xs text-stone-500">&copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.</p>
-        </div>
+        <div class="mf-wrap legal">&copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.</div>
     </footer>
 </body>
 </html>

@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use App\Support\Attribution\AttributionPresenter;
+use App\Support\Media\RecipeImage;
 use App\Support\Publication\PublicationGate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Routing\Exceptions\UrlGenerationException;
 
 /**
@@ -111,6 +113,11 @@ class Recipe extends Model
     public function isVisibleOnSite(string $scope = PublicationPermission::SCOPE_WEB_PAGE): bool
     {
         return app(PublicationGate::class)->evaluate($this, $scope)->allowed;
+    }
+
+    public function mediaAttachments(): MorphMany
+    {
+        return $this->morphMany(MediaAttachment::class, 'attachable');
     }
 
     public function category(): BelongsTo
@@ -254,6 +261,10 @@ class Recipe extends Model
             'datePublished' => $this->published_at?->toDateString(),
             'publisher' => ['@type' => 'Organization', 'name' => config('app.name')],
         ];
+        // An image only with cleared rights and an approved ALT text (Г-31).
+        if (($image = RecipeImage::for($this)) !== null) {
+            $data['image'] = [$image->url];
+        }
 
         return array_filter($data, fn ($v) => $v !== null && $v !== []);
     }

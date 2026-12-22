@@ -1,7 +1,7 @@
 @extends('layouts.page')
 
 @section('title', 'About')
-@section('description', 'About '.config('app.name').': our mission and editorial policy.')
+@section('description', 'About '.config('app.name').': our mission, how we source historical recipes and our editorial policy.')
 @section('heading', 'About '.config('app.name'))
 
 @section('body')

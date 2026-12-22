@@ -5,34 +5,34 @@
 @section('canonical', route('search'))
 
 @php
-    $selectClass = 'w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-800 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-200';
+    $selectClass = 'mf-select';
 @endphp
 
 @section('content')
-    <div class="max-w-6xl mx-auto px-4 py-10">
-        <h1 class="text-3xl font-bold text-stone-900">Search recipes</h1>
-        <p class="mt-2 text-stone-600">Search modern and historical recipes by dish name or ingredient, for example “chicken” or “lentils”.</p>
+    <div class="mf-wrap">
+        <x-breadcrumbs :items="[['Home', route('home')], ['Search']]" />
+        <h1 class="mf-h1">Search recipes</h1>
+        <p class="mf-lead">Search modern and historical recipes by dish name or ingredient, for example “chicken” or “lentils”.</p>
 
-        <form action="{{ route('search') }}" method="GET" role="search" class="mt-6 space-y-3">
-            <div class="flex w-full max-w-xl gap-2">
+        <form action="{{ route('search') }}" method="GET" role="search" style="margin-top:18px">
+            <div class="mf-searchbar">
                 <label for="q" class="sr-only">Search recipes</label>
-                <input id="q" name="q" type="search" value="{{ $q }}" maxlength="{{ \App\Support\Search\SearchTerms::MAX_INPUT_LENGTH }}"
-                       placeholder="Search by dish or ingredient…"
-                       class="flex-1 min-w-0 rounded-lg border border-stone-300 bg-white px-4 py-2.5 text-stone-900 placeholder-stone-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-200">
-                <button type="submit" class="rounded-lg bg-orange-600 px-5 py-2.5 font-semibold text-white hover:bg-orange-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-300">Search</button>
+                <svg class="mf-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input id="q" name="q" type="search" autocomplete="off" data-suggest="{{ route('search.suggest') }}" value="{{ $q }}" maxlength="{{ \App\Support\Search\SearchTerms::MAX_INPUT_LENGTH }}" placeholder="Search by dish or ingredient…">
+                <button type="submit" class="mf-btn">Search</button>
             </div>
-            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
                 <div>
-                    <label for="type" class="block text-xs font-semibold uppercase tracking-wide text-stone-500">Recipes</label>
-                    <select id="type" name="type" class="mt-1 {{ $selectClass }}">
+                    <label for="type" class="mf-label">Recipes</label>
+                    <select id="type" name="type" class="{{ $selectClass }}">
                         <option value="all" @selected($type === 'all')>All recipes</option>
                         <option value="recipes" @selected($type === 'recipes')>Modern recipes</option>
                         <option value="historical" @selected($type === 'historical')>Historical recipes</option>
                     </select>
                 </div>
                 <div>
-                    <label for="category" class="block text-xs font-semibold uppercase tracking-wide text-stone-500">Category</label>
-                    <select id="category" name="category" class="mt-1 {{ $selectClass }}">
+                    <label for="category" class="mf-label">Category</label>
+                    <select id="category" name="category" class="{{ $selectClass }}">
                         <option value="">Any category</option>
                         @foreach ($categories as $item)
                             <option value="{{ $item->slug }}" @selected($activeCategory?->is($item))>{{ $item->name }}</option>
@@ -40,8 +40,8 @@
                     </select>
                 </div>
                 <div>
-                    <label for="cuisine" class="block text-xs font-semibold uppercase tracking-wide text-stone-500">Cuisine</label>
-                    <select id="cuisine" name="cuisine" class="mt-1 {{ $selectClass }}">
+                    <label for="cuisine" class="mf-label">Cuisine</label>
+                    <select id="cuisine" name="cuisine" class="{{ $selectClass }}">
                         <option value="">Any cuisine</option>
                         @foreach ($cuisines as $item)
                             <option value="{{ $item->slug }}" @selected($activeCuisine?->is($item))>{{ $item->name }}</option>
@@ -49,8 +49,8 @@
                     </select>
                 </div>
                 <div>
-                    <label for="collection" class="block text-xs font-semibold uppercase tracking-wide text-stone-500">Historical collection</label>
-                    <select id="collection" name="collection" class="mt-1 {{ $selectClass }}">
+                    <label for="collection" class="mf-label">Historical collection</label>
+                    <select id="collection" name="collection" class="{{ $selectClass }}">
                         <option value="">Any collection</option>
                         @foreach ($collections as $slug => $label)
                             <option value="{{ $slug }}" @selected($activeCollection === $slug)>{{ $label }}</option>
@@ -58,38 +58,32 @@
                     </select>
                 </div>
             </div>
-            <p class="text-xs text-stone-500">Category applies to modern recipes only; a historical collection shows historical recipes only.</p>
+            <p class="mf-muted" style="font-size:13px">Category applies to modern recipes only; a historical collection shows historical recipes only.</p>
         </form>
 
         @if ($result)
-            <div class="mt-8 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-stone-500">
+            <div class="mf-toolbar" style="margin-top:26px;color:var(--mf-milk2)">
                 <p>{{ number_format($recipes->total()) }} {{ \Illuminate\Support\Str::plural('result', $recipes->total()) }} for “{{ $q }}”</p>
                 @if ($recipes->total() > 0)
                     <p>Modern: {{ number_format($result->recipeCount) }} · Historical: {{ number_format($result->historicalCount) }}</p>
                 @endif
             </div>
             @if ($result->terms->isEmpty())
-                <p class="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Please search for a word of at least {{ \App\Support\Search\SearchTerms::MIN_WORD_LENGTH }} letters. Very short words, numbers and words such as “the” or “with” are not searched.</p>
+                <p class="mf-alert">Please search for a word of at least {{ \App\Support\Search\SearchTerms::MIN_WORD_LENGTH }} letters. Very short words, numbers and words such as “the” or “with” are not searched.</p>
             @elseif ($result->usedPrefix)
-                <p class="mt-3 rounded-lg border border-stone-200 bg-white p-4 text-sm text-stone-600">No exact matches, so these results include words that start with what you typed.</p>
+                <p class="mf-alert">No exact matches, so these results include words that start with what you typed.</p>
             @endif
 
-            <div class="mt-4">
+            <div style="margin-top:16px">
                 @if ($recipes->isEmpty())
-                    <p class="rounded-lg border border-dashed border-stone-300 bg-white p-8 text-center text-stone-500">No recipes found.</p>
+                    <div class="mf-empty"><b>No recipes found.</b>Try another word, or fewer filters.</div>
                 @else
-                    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    <ul class="mf-grid">
                         @foreach ($recipes as $item)
-                            @if ($item instanceof \App\Models\ArchiveRecipe)
-                                <x-historical-recipe-card :recipe="$item" />
-                            @else
-                                <x-recipe-card :recipe="$item" />
-                            @endif
+                            <li>@if ($item instanceof \App\Models\ArchiveRecipe)<x-historical-recipe-card :recipe="$item" />@else<x-recipe-card :recipe="$item" />@endif</li>
                         @endforeach
-                    </div>
-                    <div class="mt-10">
-                        {{ $recipes->onEachSide(1)->links() }}
-                    </div>
+                    </ul>
+                    {{ $recipes->onEachSide(1)->links() }}
                 @endif
             </div>
         @endif

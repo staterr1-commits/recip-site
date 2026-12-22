@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Console\Commands\ArchivePilotImport;
+use App\Models\ArchiveImportBatch;
 use App\Models\ArchiveRecipe;
 use App\Support\Archive\ArchiveZipReader;
 use Illuminate\Console\Command;
@@ -76,7 +76,9 @@ class ArchivePilotVerify extends Command
 
             $row = ArchiveRecipe::query()->where('collection', $rec['collection'])->where('source_slug', $d['slug'])->first();
             if ($ruling['decision'] === 'skip') {
-                $skippedInDb += $row ? 1 : 0;
+                // The full catalog keeps skipped records too, marked with an
+                // exclusion reason; only an unmarked one is a pilot failure.
+                $skippedInDb += ($row && $row->exclusion_reason === null) ? 1 : 0;
 
                 continue;
             }
@@ -120,7 +122,10 @@ class ArchivePilotVerify extends Command
 
         $inDb = ArchiveRecipe::query()->count();
         $notDraft = ArchiveRecipe::query()->where('status', '!=', ArchiveRecipe::STATUS_DRAFT)->count();
-        $unexpected = $preImport ? $inDb : ArchiveRecipe::query()->get(['collection', 'source_slug'])
+        // Rows added by the full-catalog import (its own batches) are checked
+        // by macfood:archive-catalog-verify, not here.
+        $catalogBatches = ArchiveImportBatch::query()->where('selection_version', config('archive_catalog.selection_version'))->pluck('id')->all();
+        $unexpected = $preImport ? $inDb : ArchiveRecipe::query()->whereNotIn('batch_id', $catalogBatches)->get(['collection', 'source_slug'])
             ->reject(fn ($r) => isset($expectedKeys[$r->collection.'|'.$r->source_slug]))->count();
 
         foreach ($config['expected'] ?? [] as $name => $count) {

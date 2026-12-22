@@ -4,10 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\ArchiveRecipe;
 use App\Models\PublicationPermission;
-use Tests\Concerns\GrantsPublication;
-use Tests\Concerns\ResetsDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Tests\Concerns\GrantsPublication;
+use Tests\Concerns\ResetsDatabase;
 use Tests\TestCase;
 
 /**
@@ -80,7 +80,7 @@ class ArchiveListingTest extends TestCase
 
         $this->get('/historical-recipes')
             ->assertOk()
-            ->assertSee('<h1 class="mt-3 text-3xl font-bold text-stone-900">Historical recipes</h1>', false)
+            ->assertSee('<h1 class="mf-h1">Historical recipes</h1>', false)
             ->assertSee('will appear here soon')
             ->assertSee('<meta name="robots" content="noindex,follow">', false)
             ->assertDontSee('Early American')
@@ -198,11 +198,16 @@ class ArchiveListingTest extends TestCase
 
         $this->get('/')->assertOk()->assertSee($link, false);
 
-        foreach (['/historical-recipes', '/historical-recipes/ye-old-american', '/historical-recipes/ye-old-american/apple-pie'] as $url) {
+        // D-1 menu: "Collections" is the section of the historical catalog; on a
+        // recipe page "Recipes" (the catalog) is the current item.
+        foreach (['/historical-recipes', '/historical-recipes/ye-old-american'] as $url) {
             $this->get($url)
                 ->assertOk()
-                ->assertSeeInOrder([$link, 'bg-orange-50 text-orange-700', 'aria-current="page"', 'Historical recipes</a>', '</nav>'], false);
+                ->assertSeeInOrder(['<nav class="mf-nav"', $link, 'aria-current="page"', 'Collections</a>', '</nav>'], false);
         }
+        $this->get('/historical-recipes/ye-old-american/apple-pie')
+            ->assertOk()
+            ->assertSeeInOrder(['<nav class="mf-nav"', 'href="'.route('archive-recipes.browse').'"', 'aria-current="page"', 'Recipes</a>', $link, '</nav>'], false);
     }
 
     public function test_recipe_page_breadcrumb_links_to_section_and_collection(): void

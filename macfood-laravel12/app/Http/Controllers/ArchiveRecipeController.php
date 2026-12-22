@@ -3,8 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\ArchiveRecipe;
+use App\Models\CatalogTheme;
 use App\Models\PublicationPermission;
+use App\Support\Catalog\CatalogDirectory;
+use App\Support\Catalog\CatalogFilters;
 use App\Support\Publication\PublicationGate;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ArchiveRecipeController extends Controller
@@ -43,6 +47,7 @@ class ArchiveRecipeController extends Controller
             ->values();
 
         return view('archive.index', [
+            'themes' => CatalogTheme::query()->visible()->orderBy('position')->orderBy('title')->get(),
             'collections' => $collections,
             'total' => (int) $collections->sum('count'),
         ]);
@@ -74,6 +79,98 @@ class ArchiveRecipeController extends Controller
     }
 
     /**
+     * The public historical catalog: filter by cuisine and collection,
+     * search, sort by title, paginate. Always on top of the publication gate,
+     * so drafts and unpermitted records never appear. Filtered and sorted
+     * views are noindex with the unfiltered catalog as canonical.
+     */
+    public function browse(Request $request): View
+    {
+        $filters = CatalogFilters::fromRequest($request, admin: false);
+        $base = fn () => ArchiveRecipe::query()->visibleOnSite(PublicationPermission::SCOPE_LISTING);
+
+        $recipes = $filters->apply($base()->select(array_map(fn ($c) => 'archive_recipes.'.$c,
+            ArchiveRecipe::LISTING_COLUMNS)))
+            ->with('bibliographicSource')
+            ->paginate(config('macfood.per_page'))
+            ->withQueryString();
+
+        $facet = fn (string $column) => $base()->selectRaw("archive_recipes.{$column} as v, count(*) as n")
+            ->groupBy("archive_recipes.{$column}")->toBase()->get()
+            ->filter(fn ($r) => $r->v !== null)->mapWithKeys(fn ($r) => [(string) $r->v => (int) $r->n])->sortKeys()->all();
+
+        return view('archive.browse', [
+            'recipes' => $recipes,
+            'filters' => $filters,
+            'cultures' => $facet('culture'),
+            'collections' => $facet('collection'),
+            'themes' => CatalogTheme::query()->visible()->orderBy('position')->orderBy('title')->get(['id', 'slug', 'title']),
+        ]);
+    }
+
+    /**
+     * Cuisines of the world: every cuisine of the archive grouped by region,
+     * with the number of recipes the gate shows (zero while nothing is
+     * published). Always available; noindex while it lists no recipe.
+     */
+    public function cuisines(): View
+    {
+        return view('archive.cuisines', [
+            'regions' => CatalogDirectory::regions(),
+            'total' => CatalogDirectory::totalVisible(),
+        ]);
+    }
+
+    /**
+     * One cuisine: its collections and its recipes (gate applied). An
+     * unknown cuisine is 404; a known one without published recipes shows an
+     * empty, noindex page (no draft is revealed).
+     */
+    public function cuisine(Request $request, string $culture): View
+    {
+        abort_unless(CatalogDirectory::exists($culture), 404);
+
+        $recipes = ArchiveRecipe::query()
+            ->visibleOnSite(PublicationPermission::SCOPE_LISTING)
+            ->where('archive_recipes.culture', $culture)
+            ->select(array_map(fn ($c) => 'archive_recipes.'.$c, ArchiveRecipe::LISTING_COLUMNS))
+            ->with('bibliographicSource')
+            ->orderBy('archive_recipes.title')->orderBy('archive_recipes.id')
+            ->paginate(config('macfood.per_page'));
+
+        abort_if($recipes->isEmpty() && $recipes->currentPage() > 1, 404);
+
+        $collections = collect(config('archive_catalog.collections'))
+            ->filter(fn ($c) => ($c['culture'] ?? null) === $culture)
+            ->keys()->all();
+
+        return view('archive.cuisine', [
+            'culture' => $culture,
+            'label' => CatalogDirectory::label($culture),
+            'recipes' => $recipes,
+            'collections' => $collections,
+        ]);
+    }
+
+    /**
+     * A themed collection. Draft themes and themes without a visible recipe
+     * answer 404; the recipes are filtered by the gate.
+     */
+    public function theme(CatalogTheme $theme): View
+    {
+        abort_unless($theme->isPublished(), 404);
+
+        $recipes = $theme->visibleRecipes()
+            ->select(array_map(fn ($c) => 'archive_recipes.'.$c, ArchiveRecipe::LISTING_COLUMNS))
+            ->with('bibliographicSource')
+            ->paginate(config('macfood.per_page'));
+
+        abort_if($recipes->isEmpty(), 404);
+
+        return view('archive.theme', ['theme' => $theme, 'recipes' => $recipes]);
+    }
+
+    /**
      * A historical recipe page. Only records the publication gate allows have
      * a page; anything else answers exactly like a recipe that does not exist.
      */
@@ -89,6 +186,19 @@ class ArchiveRecipeController extends Controller
         // Checked again record by record (same rule as the query).
         abort_unless($gate->evaluate($recipe, PublicationPermission::SCOPE_WEB_PAGE)->allowed, 404);
 
-        return view('archive.show', ['recipe' => $recipe]);
+        // Related recipes: same reviewed bibliographic source first, then the
+        // same cuisine. Gate applies.
+        $sourceId = (int) $recipe->bibliographic_source_id;
+        $related = ArchiveRecipe::query()->visibleOnSite(PublicationPermission::SCOPE_LISTING)
+            ->where('archive_recipes.id', '<>', $recipe->id)
+            ->where(fn ($q) => $q->where('archive_recipes.bibliographic_source_id', $sourceId)
+                ->orWhere('archive_recipes.culture', $recipe->culture))
+            ->orderByRaw('case when archive_recipes.bibliographic_source_id = ? then 0 else 1 end', [$sourceId])
+            ->orderBy('archive_recipes.title')
+            ->with('bibliographicSource')
+            ->limit(6)
+            ->get(array_map(fn ($c) => 'archive_recipes.'.$c, ArchiveRecipe::LISTING_COLUMNS));
+
+        return view('archive.show', ['recipe' => $recipe, 'related' => $related]);
     }
 }

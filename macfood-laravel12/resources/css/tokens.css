@@ -1,0 +1,25 @@
+/*
+ * MacFood design tokens: one source for the public site (app.css) and the
+ * admin area (admin.css). Black Olive Dark Luxury Editorial.
+ * Contrast on --mf-bg (WCAG 2.2 AA needs 4.5:1 for text, 3:1 for UI):
+ * milk 15.9:1, milk-2 11.2:1, mute 6.3:1, gold 8.3:1, gold-2 11.5:1.
+ * Olive (#6f7a3e, 4.0:1) is for lines and decoration only.
+ * Sizes are in rem, so the visitor's own browser text size is respected.
+ */
+:root {
+    --mf-bg: #11130e; --mf-bg2: #171a13; --mf-card: #1c2018; --mf-card2: #232819;
+    --mf-line: rgba(241, 236, 224, .12); --mf-line2: rgba(241, 236, 224, .24);
+    --mf-milk: #f4efe3; --mf-milk2: #d6cfbf; --mf-mute: #a59f8f;
+    --mf-gold: #c9a95c; --mf-gold2: #e2c98c; --mf-olive: #6f7a3e; --mf-olive-t: #a7b26a;
+    --mf-danger: #f2a79a; --mf-ok: #b9c98a;
+    --mf-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+    --mf-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --mf-r: 12px; --mf-rs: 8px;
+    color-scheme: dark;
+}
+
+/* Visitors who ask the system for more contrast get brighter secondary text
+   and stronger lines (the palette stays dark). */
+@media (prefers-contrast: more) {
+    :root { --mf-milk: #ffffff; --mf-milk2: #f1ece0; --mf-mute: #d6cfbf; --mf-line: rgba(241, 236, 224, .35); --mf-line2: rgba(241, 236, 224, .6); --mf-gold: #e2c98c; }
+}

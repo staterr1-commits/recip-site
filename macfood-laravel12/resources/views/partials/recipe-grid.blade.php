@@ -1,12 +1,10 @@
 @if ($recipes->isEmpty())
-    <p class="rounded-lg border border-dashed border-stone-300 bg-white p-8 text-center text-stone-500">No recipes found.</p>
+    <div class="mf-empty"><b>No recipes found.</b>Try another word or clear the filters.</div>
 @else
-    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <ul class="mf-grid">
         @foreach ($recipes as $recipe)
-            <x-recipe-card :recipe="$recipe" />
+            <li><x-recipe-card :recipe="$recipe" /></li>
         @endforeach
-    </div>
-    <div class="mt-10">
-        {{ $recipes->onEachSide(1)->links() }}
-    </div>
+    </ul>
+    {{ $recipes->onEachSide(1)->links() }}
 @endif

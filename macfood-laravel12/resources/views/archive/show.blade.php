@@ -1,91 +1,155 @@
 @extends('layouts.app')
 
 @php
+    $preview = $preview ?? false;
+    // Metadata-only records keep no text; only the owner preview can reach them.
+    $textless = $textless ?? false;
     $title = $recipe->displayTitle();
+    $original = $recipe->title_original && $recipe->title_original !== $title ? $recipe->title_original : null;
     $ingredients = $recipe->ingredientLines();
     $steps = $recipe->directionSteps();
+    // An approved edition is shown only while it still matches the archived
+    // original it was made from; the original stays one click away.
+    $edition = $recipe->editions->where('status', 'approved')->where('based_on_sha256', $recipe->record_sha256)->sortByDesc('version')->first();
+    $shownIngredients = $edition ? array_values((array) $edition->ingredients) : $ingredients;
+    $shownSteps = $edition ? array_values((array) $edition->directions) : $steps;
     $attribution = $recipe->attribution();
     $year = $attribution->editionYearForDisplay();
     $book = $attribution->titleForDisplay();
     $author = $attribution->authorLine();
+    $culture = $recipe->cultureLabel();
 @endphp
 
 @section('title', $title)
 @section('description', $recipe->metaDescription())
 @section('og_type', 'article')
-@section('canonical', $recipe->url())
+@section('canonical', $preview ? route('home') : $recipe->url())
+@if ($preview)
+    @section('robots', 'noindex,nofollow')
+    @push('banner')<div class="mf-banner"><b>Owner preview</b> · Not public · status: {{ $recipe->status }} · the publication gate decides what visitors see · <a href="{{ route('admin.catalog.show', $recipe) }}">Back to the record</a></div>@endpush
+@endif
 
-@if ($recipe->allowsStructuredData())
+@if (! $preview && $recipe->allowsStructuredData())
     @push('head')
         <script type="application/ld+json">{!! json_encode($recipe->toSchemaOrg(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
     @endpush
 @endif
 
 @section('content')
-    <article class="max-w-4xl mx-auto px-4 py-10">
-        <nav aria-label="Breadcrumb" class="text-sm text-stone-500">
-            <a href="{{ route('home') }}" class="hover:text-orange-700">Home</a>
-            <span aria-hidden="true">/</span>
-            <a href="{{ route('archive-recipes.index') }}" class="hover:text-orange-700">Historical recipes</a>
-            <span aria-hidden="true">/</span>
-            <a href="{{ $recipe->collectionUrl() }}" class="hover:text-orange-700">{{ $recipe->collectionLabel() }}</a>
-            <span aria-hidden="true">/</span>
-            <span class="text-stone-700">{{ $title }}</span>
-        </nav>
+    <article class="mf-wrap">
+        <x-breadcrumbs :back="\App\Support\Navigation\BackLink::fromReferrer()" :schema="! $preview && $recipe->allowsStructuredData()" :items="[
+            ['Home', route('home')],
+            ['Historical recipes', route('archive-recipes.index')],
+            [$recipe->collectionLabel(), $recipe->collectionUrl()],
+            [$title],
+        ]" />
 
-        <header class="mt-4">
-            <p class="text-sm font-semibold uppercase tracking-wide text-amber-700">Historical recipe{{ $year ? ' · '.$year : '' }}</p>
-            <h1 class="mt-1 text-3xl md:text-4xl font-bold text-stone-900">{{ $title }}</h1>
-            @if ($book)
-                <p class="mt-2 text-stone-600">
-                    From <cite class="font-medium not-italic text-stone-800">{{ $book }}</cite>{{ $author ? (str_starts_with($author, 'attributed') ? ', ' : ' by ').$author : '' }}{{ $year ? ', '.$year : '' }}
-                </p>
-            @endif
-            <div class="mt-3 flex flex-wrap gap-2 text-sm font-semibold">
-                <span class="rounded bg-amber-50 px-2.5 py-1 text-amber-800">{{ $recipe->collectionLabel() }}</span>
-                <span class="rounded bg-stone-100 px-2.5 py-1 text-stone-600">{{ count($ingredients) }} {{ \Illuminate\Support\Str::plural('ingredient', count($ingredients)) }}</span>
-                <span class="rounded bg-stone-100 px-2.5 py-1 text-stone-600">{{ count($steps) }} {{ \Illuminate\Support\Str::plural('step', count($steps)) }}</span>
+        <header class="mf-rhead">
+            <div>
+                <p class="mf-kicker">Historical recipe{{ $year ? ' · '.$year : '' }}</p>
+                <div class="mf-chips">
+                    @if ($culture && $recipe->culture)<a class="mf-chip" href="{{ route('archive-recipes.cuisine', $recipe->culture) }}">{{ $culture }}</a>@endif
+                    @if ($recipe->collectionLabel() !== $culture)<a class="mf-chip" href="{{ $recipe->collectionUrl() }}">{{ $recipe->collectionLabel() }}</a>@endif
+                </div>
+                <h1 class="mf-h1">{{ $edition?->title ?: $title }}</h1>
+                @if ($original)<p class="mf-orig">{{ $original }}</p>@endif
+                @if ($book)
+                    <p class="mf-from">From <cite>{{ $book }}</cite>{{ $author ? (str_starts_with($author, 'attributed') ? ', ' : ' by ').$author : '' }}{{ $year ? ', '.$year : '' }}</p>
+                @endif
+                <div class="mf-glance" aria-label="At a glance">
+                    <div><b>{{ count($shownIngredients) }}</b><span>{{ \Illuminate\Support\Str::plural('ingredient', count($shownIngredients)) }}</span></div>
+                    <div><b>{{ count($shownSteps) }}</b><span>{{ \Illuminate\Support\Str::plural('step', count($shownSteps)) }}</span></div>
+                    <div><b>—</b><span>time not stated in the source</span></div>
+                </div>
+                <div class="mf-actions">
+                    <button class="mf-btn" type="button" data-print>
+                        <svg class="mf-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg> Print
+                    </button>
+                    <button class="mf-btn mf-btn-ghost" type="button" data-copy="{{ $recipe->pageUrl() ?? url()->current() }}">
+                        <svg class="mf-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg> <span>Copy link</span>
+                    </button>
+                    <a class="mf-btn mf-btn-ghost" href="#source-heading">Source</a>
+                </div>
             </div>
+            <x-recipe-image :recipe="$recipe" :seed="$recipe->collection" :label="$title" />
         </header>
 
-        <x-recipe-placeholder :seed="$recipe->collection" :label="$title" class="mt-6 aspect-[16/7] rounded-2xl" />
+        @if ($edition)
+            <div class="mf-note">
+                <h2>Edited text · edition {{ $edition->version }}</h2>
+                <p>@if ($edition->editor_notes){{ $edition->editor_notes }}@else The editors adjusted this text for reading. @endif The original transcription is kept unchanged below.</p>
+            </div>
+        @endif
 
-        <div class="mt-10 grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-            <section aria-labelledby="ingredients-heading">
-                <h2 id="ingredients-heading" class="text-xl font-bold text-stone-900">Ingredients</h2>
-                @if ($ingredients)
-                    <ul class="mt-4 divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white">
-                        @foreach ($ingredients as $ingredient)
-                            <li class="px-4 py-2.5 text-stone-900">{{ $ingredient }}</li>
+        @if ($textless)
+            <div class="mf-empty"><b>Text not stored for this source.</b>Only the bibliographic record is kept for this book.</div>
+        @else
+        <div class="mf-tabs" role="tablist" aria-label="Recipe" data-tabs>
+            <button role="tab" type="button" aria-selected="true" aria-controls="panel-ingredients" data-tab="ingredients">Ingredients <small>{{ count($shownIngredients) }}</small></button>
+            <button role="tab" type="button" aria-selected="false" aria-controls="panel-method" data-tab="method">Method <small>{{ count($shownSteps) }}</small></button>
+        </div>
+        <div class="mf-rbody">
+            <section class="mf-ing" id="panel-ingredients" data-panel="ingredients" aria-labelledby="ingredients-heading">
+                <div class="h"><h2 id="ingredients-heading">Ingredients</h2><small>{{ $edition ? 'edited' : 'as in the source' }}</small></div>
+                @if ($shownIngredients)
+                    <ul data-remember="ingredients">
+                        @foreach ($shownIngredients as $ingredient)
+                            <li><label><input type="checkbox"><span>{{ $ingredient }}</span></label></li>
                         @endforeach
                     </ul>
+                    <button class="mf-linkbtn" type="button" data-reset="panel-ingredients">Clear ticks</button>
                 @else
-                    <p class="mt-4 text-stone-500">The original recipe does not list ingredients separately.</p>
+                    <p class="mf-muted">The original recipe does not list ingredients separately.</p>
                 @endif
             </section>
 
-            <section aria-labelledby="method-heading">
-                <h2 id="method-heading" class="text-xl font-bold text-stone-900">Method</h2>
-                <ol class="mt-4 space-y-5">
-                    @foreach ($steps as $i => $step)
-                        <li class="flex gap-4">
-                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-orange-600 text-sm font-bold text-white" aria-hidden="true">{{ $i + 1 }}</span>
-                            <p class="pt-1 leading-relaxed text-stone-700">{{ $step }}</p>
-                        </li>
+            <section class="mf-method" id="panel-method" data-panel="method" aria-labelledby="method-heading">
+                <h2 id="method-heading">Method</h2>
+                <p class="mf-hint">Tap a step to mark it done.</p>
+                <ol class="mf-steps" data-steps>
+                    @foreach ($shownSteps as $step)
+                        <li>{{ $step }}</li>
                     @endforeach
                 </ol>
+                @if ($edition)
+                    <details class="mf-box" style="margin-top:18px">
+                        <summary style="cursor:pointer;font-weight:600">Original text (transcription)</summary>
+                        @if ($ingredients)
+                            <h3 style="font-size:17px;margin-top:14px">Ingredients</h3>
+                            <ul class="mf-prose" style="list-style:disc;padding-left:1.4em">@foreach ($ingredients as $line)<li>{{ $line }}</li>@endforeach</ul>
+                        @endif
+                        <h3 style="font-size:17px;margin-top:14px">Method</h3>
+                        <ol class="mf-prose" style="list-style:decimal;padding-left:1.4em">@foreach ($steps as $line)<li>{{ $line }}</li>@endforeach</ol>
+                    </details>
+                @endif
             </section>
         </div>
 
-        <aside aria-labelledby="historical-note-heading" class="mt-10 rounded-xl border border-amber-200 bg-amber-50 p-5">
-            <h2 id="historical-note-heading" class="font-bold text-amber-900">A note on historical recipes</h2>
-            <p class="mt-2 text-sm leading-relaxed text-amber-900">
-                This recipe comes from an old cookbook. Ingredients, measures, oven heats and cooking times
-                follow the original and may differ from modern practice. Please follow current food-safety guidance when you cook it.
-            </p>
+        @endif
+
+        <aside class="mf-note" aria-labelledby="historical-note-heading">
+            <h2 id="historical-note-heading">A note on historical recipes</h2>
+            <p>This recipe comes from an old cookbook. Ingredients, measures, oven heats and cooking times follow the original and may differ from modern practice. Please follow current food-safety guidance when you cook it.</p>
         </aside>
 
-        <x-attribution-block :attribution="$attribution" class="mt-6" />
-        <x-rights-block :attribution="$attribution" class="mt-6" />
+        <div class="mf-panels">
+            <x-attribution-block :attribution="$attribution" class="mf-panel" />
+            <x-rights-block :attribution="$attribution" class="mf-panel" />
+            <section class="mf-panel" aria-labelledby="corrections-heading">
+                <h2 id="corrections-heading">Corrections</h2>
+                <p>Found a mistake in the transcription? <a href="{{ route('contact') }}">Tell us</a> and we will check it against the source.</p>
+            </section>
+        </div>
+
+        @if (($related ?? collect())->isNotEmpty())
+            <section class="mf-sec mf-related" aria-labelledby="related-heading">
+                <div class="mf-sec-h"><h2 id="related-heading" class="mf-h2">Related historical recipes</h2><a href="{{ $recipe->collectionUrl() }}">More from this collection →</a></div>
+                <ul class="mf-grid">
+                    @foreach ($related as $other)
+                        @if ($other->pageUrl())<li><x-historical-recipe-card :recipe="$other" /></li>@endif
+                    @endforeach
+                </ul>
+            </section>
+        @endif
     </article>
 @endsection

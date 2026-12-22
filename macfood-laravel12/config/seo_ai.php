@@ -73,4 +73,19 @@ return [
         // Examples kept per NOT_VERIFIED reason in seo_intel_runs.not_verified.
         'max_examples' => 20,
     ],
+
+    /*
+    |----------------------------------------------------------------------
+    | SEO Alt AI (ALT texts of images)
+    |----------------------------------------------------------------------
+    | provider: "none" (default) never describes anything. A real vision
+    | provider needs the owner's decision (API key, cost) and is added as an
+    | AltVisionProvider implementation. Proposals are never auto-approved.
+    */
+    'alt' => [
+        'provider' => env('SEO_ALT_PROVIDER', 'none'),
+        'min_words' => 3,
+        'max_chars' => 125,
+        'batch_limit' => 200,
+    ],
 ];

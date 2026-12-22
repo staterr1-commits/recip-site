@@ -4,9 +4,14 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "test:e2e": "playwright test",
+        "test:lighthouse": "lhci autorun"
     },
     "devDependencies": {
+        "@axe-core/playwright": "4.14.1",
+        "@lhci/cli": "0.18.0",
+        "@playwright/test": "1.63.0",
         "@tailwindcss/vite": "^4.0.0",
         "axios": "^1.11.0",
         "concurrently": "^9.0.1",

@@ -274,7 +274,9 @@ class SeoAuditChecksTest extends SeoAuditTestCase
         $this->assertSame([], $this->issues($run, 'recipe_name_missing')->all());
         $this->assertSame([], $this->issues($run, 'structured_data_not_allowed')->all(), 'no JSON-LD without the structured_data scope');
         $this->assertSame(I::NOT_VERIFIED, $this->issues($run, 'rich_results_not_validated')->sole()->severity);
-        $this->assertSame(['recipe_pages' => 2, 'without' => 2], $this->issues($run, 'breadcrumb_list_absent')->sole()->details);
+        // Recipe pages carry a BreadcrumbList only with the structured_data scope:
+        // mutton-pie has it, no-data-pie does not (x-breadcrumbs follows the gate).
+        $this->assertSame(['recipe_pages' => 2, 'without' => 1], $this->issues($run, 'breadcrumb_list_absent')->sole()->details);
     }
 
     public function test_invalid_json_ld_recipe_without_name_and_broken_breadcrumbs(): void
@@ -290,7 +292,9 @@ class SeoAuditChecksTest extends SeoAuditTestCase
         $this->assertCodes($run, I::GROUP_STRUCTURED_DATA, ['json_ld_invalid', 'recipe_name_missing'], I::CRITICAL);
         $this->assertCodes($run, I::GROUP_STRUCTURED_DATA, ['breadcrumb_list_invalid'], I::WARNING);
         $this->assertSame([], $this->issues($run, 'recipe_image_missing')->all());
-        $this->assertSame(['json_ld_blocks' => 3], $this->issues($run, 'rich_results_not_validated')->sole()->details);
+        // The 3 blocks of the test page, plus the site's own: WebSite on the home
+        // page and a BreadcrumbList on each of the 7 other rendered pages.
+        $this->assertSame(['json_ld_blocks' => 3 + 8], $this->issues($run, 'rich_results_not_validated')->sole()->details);
     }
 
     public function test_structured_data_must_follow_the_gate(): void

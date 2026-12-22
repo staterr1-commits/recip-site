@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\ArchiveRecipe;
+use App\Models\CatalogTheme;
 use App\Models\Category;
 use App\Models\Cuisine;
 use App\Models\PublicationPermission;
 use App\Models\Recipe;
+use App\Support\Catalog\CatalogDirectory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
@@ -92,6 +94,32 @@ class SeoController extends Controller
             }
         }
 
+        // Cuisines and published themes: only with at least one recipe allowed
+        // in the sitemap (the same rule as collections).
+        $cultures = self::listed(ArchiveRecipe::query())
+            ->whereNotNull('archive_recipes.culture')
+            ->select('archive_recipes.culture')
+            ->selectRaw('max(archive_recipes.updated_at) as lastmod')
+            ->groupBy('archive_recipes.culture')
+            ->orderBy('archive_recipes.culture')
+            ->toBase()
+            ->get()
+            ->filter(fn ($row) => CatalogDirectory::exists((string) $row->culture));
+        if ($cultures->isNotEmpty()) {
+            $urls->push(['loc' => route('archive-recipes.cuisines'), 'lastmod' => self::date($cultures->max('lastmod')), 'priority' => '0.7']);
+            foreach ($cultures as $row) {
+                $urls->push(['loc' => route('archive-recipes.cuisine', ['culture' => $row->culture]), 'lastmod' => self::date($row->lastmod), 'priority' => '0.6']);
+            }
+        }
+        $themes = CatalogTheme::query()
+            ->where('status', CatalogTheme::STATUS_PUBLISHED)
+            ->whereHas('recipes', fn (Builder $q) => self::listed($q))
+            ->orderBy('position')->orderBy('slug')
+            ->get(['id', 'slug', 'updated_at']);
+        foreach ($themes as $theme) {
+            $urls->push(['loc' => $theme->url(), 'lastmod' => self::date($theme->updated_at), 'priority' => '0.6']);
+        }
+
         return $this->xml('seo.sitemap', ['urls' => $urls]);
     }
 
@@ -125,6 +153,7 @@ class SeoController extends Controller
             'User-agent: *',
             'Disallow: /search',
             'Disallow: /contact',
+            'Disallow: /admin',
             '',
             'Sitemap: '.route('sitemap'),
         ];
