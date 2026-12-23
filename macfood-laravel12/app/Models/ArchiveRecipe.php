@@ -102,8 +102,12 @@ class ArchiveRecipe extends Model
      */
     public const LISTING_COLUMNS = [
         'id', 'collection', 'source_slug', 'title', 'title_original',
-        'bibliographic_source_id', 'status', 'culture',
+        'bibliographic_source_id', 'status', 'culture', 'origin_type', 'title_suffix',
     ];
+
+    public const ORIGIN_ARCHIVE = 'open-recipe-archive';
+
+    public const ORIGIN_GUTENBERG = 'project-gutenberg';
 
     protected $fillable = [
         'batch_id', 'collection', 'source_slug', 'md_path', 'jsonl_line', 'record_sha256',
@@ -112,6 +116,7 @@ class ArchiveRecipe extends Model
         'source_author', 'source_title', 'source_year', 'source_url',
         'license_claimed', 'rights_group', 'rights_basis_us', 'rights_basis_eu', 'text_layer', 'editor_credit',
         'culture', 'collection_name', 'source_tags', 'source_year_num', 'content_sha256', 'content_policy', 'exclusion_reason',
+        'origin_type', 'title_suffix', 'source_locator',
     ];
 
     protected function casts(): array
@@ -219,7 +224,32 @@ class ArchiveRecipe extends Model
      */
     public function displayTitle(): string
     {
+        // A plain-text transcription sets its headings in capitals; the
+        // importer keeps that heading in title_original and stores the
+        // same words in normal case in title (nothing else changes).
+        if ($this->origin_type === self::ORIGIN_GUTENBERG) {
+            return (string) ($this->title ?: $this->title_original);
+        }
+
         return (string) ($this->title_original ?: $this->title);
+    }
+
+    /**
+     * Title for the public page: the source title and, when several records
+     * share it, the book after it (title_suffix, content:title-suffixes), the
+     * edition year when it is verified (AttributionPresenter) and a number
+     * when the title repeats within the book.
+     */
+    public function publicTitle(?string $base = null): string
+    {
+        $base ??= $this->displayTitle();
+        if (! $this->title_suffix) {
+            return $base;
+        }
+        [$book, $n] = array_pad(explode('#', (string) $this->title_suffix, 2), 2, null);
+        $year = $this->bibliographic_source_id ? $this->attribution()->editionYearForDisplay() : null;
+
+        return $base.' ('.implode(', ', array_filter([$book, $year ? (string) $year : null, $n ? 'no. '.$n : null])).')';
     }
 
     public function collectionLabel(): string
@@ -327,7 +357,7 @@ class ArchiveRecipe extends Model
         $data = [
             '@context' => 'https://schema.org',
             '@type' => 'Recipe',
-            'name' => $this->displayTitle(),
+            'name' => $this->publicTitle(),
             'url' => $this->url(),
             'description' => $this->metaDescription(),
             'recipeCuisine' => $this->collectionLabel(),

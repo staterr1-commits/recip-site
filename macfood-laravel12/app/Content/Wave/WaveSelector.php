@@ -2,6 +2,7 @@
 
 namespace App\Content\Wave;
 
+use App\Content\Registry\DemoKeys;
 use App\Models\ArchiveRecipe;
 use App\Models\ContentCluster;
 use App\Models\ContentRegistryEntry as E;
@@ -16,11 +17,14 @@ use App\Support\Publication\PublicationGate;
  *
  * Technical requirements (all must hold):
  *  - archive record, registry PROCESSED, cycle complete with a checked page;
- *  - rights group 1 per the rights audit (US/EU basis documented, not decided);
+ *  - rights group in content_pipeline.wave.rights_groups (1: archive category A,
+ *    4: Project Gutenberg books; US/EU basis documented, not decided);
  *  - full text, review closed, not excluded, not a duplicate, integrity "ok";
  *  - not a demonstration record (registry REJECTED demo_record:DEC-02);
- *  - quality grade A, fact check passed, SEO title and description in range;
- *  - title not shared with another material (one clear URL and title).
+ *  - quality grade at least content_pipeline.wave.min_quality_grade, fact
+ *    check passed, SEO title and description in range;
+ *  - title not shared with another material, unless the record carries a
+ *    title_suffix (book and year) that makes its public title unique.
  *
  * The gate is asked for each candidate; the wave may only contain records
  * whose remaining reasons are all in HUMAN_DECISIONS.
@@ -40,7 +44,39 @@ final class WaveSelector
     /** Prefixes of gate reasons that only a person can lift. */
     public const HUMAN_PREFIXES = ['rights_not_cleared:', 'required_component_missing:'];
 
-    public function __construct(private readonly PublicationGate $gate) {}
+    public function __construct(private readonly PublicationGate $gate, private ?DemoKeys $demo = null) {}
+
+    /**
+     * The 196 demonstration records (DEC-02), checked here on their own and
+     * not only through the registry label: a registry built without the key
+     * list must not let a demonstration record into a wave.
+     */
+    public function demoKeys(): DemoKeys
+    {
+        $dk = (array) config('content_pipeline.engine.demo_keys');
+
+        return $this->demo ??= DemoKeys::load($dk['path'] ?? null, $dk['sha256'] ?? null, (int) ($dk['expected'] ?? 196));
+    }
+
+    private const GRADES = ['A' => 4, 'B' => 3, 'C' => 2, 'D' => 1];
+
+    public static function minGrade(): string
+    {
+        $g = (string) config('content_pipeline.wave.min_quality_grade', 'A');
+
+        return isset(self::GRADES[$g]) ? $g : 'A';
+    }
+
+    public static function gradeAllowed(?string $grade): bool
+    {
+        return $grade !== null && isset(self::GRADES[$grade]) && self::GRADES[$grade] >= self::GRADES[self::minGrade()];
+    }
+
+    /** @return list<int> */
+    public static function rightsGroups(): array
+    {
+        return array_values(array_map('intval', (array) config('content_pipeline.wave.rights_groups', [1])));
+    }
 
     /** @return array{items: list<array>, considered: int, refused: array<string, int>} */
     public function select(int $size, int $perCluster = 0): array
@@ -53,6 +89,12 @@ final class WaveSelector
             $refused[$why] = ($refused[$why] ?? 0) + 1;
         };
 
+        // Fail closed: without the demonstration key list no record is chosen.
+        $demo = $this->demoKeys();
+        if ($demo->unavailable !== null) {
+            return ['items' => [], 'considered' => 0, 'refused' => ['demo_keys_unavailable: '.$demo->unavailable => 1]];
+        }
+
         $q = E::query()->where('source_type', E::ARCHIVE)->where('status', E::PROCESSED)->orderBy('id');
         foreach ($q->cursor() as $e) {
             $considered++;
@@ -61,8 +103,8 @@ final class WaveSelector
 
                 continue;
             }
-            if (($e->quality['grade'] ?? null) !== 'A') {
-                $refuse('quality_below_A');
+            if (! self::gradeAllowed($e->quality['grade'] ?? null)) {
+                $refuse('quality_below_'.self::minGrade());
 
                 continue;
             }
@@ -77,15 +119,16 @@ final class WaveSelector
 
                 continue;
             }
-            if (! empty($e->duplicate['duplicate_of']) || ! empty($e->duplicate['title_shared_with'])) {
+            $r = ArchiveRecipe::query()->find($e->archive_recipe_id);
+            if (! empty($e->duplicate['duplicate_of']) || (! empty($e->duplicate['title_shared_with']) && ! $r?->title_suffix)) {
                 $refuse('duplicate_or_shared_title');
 
                 continue;
             }
-            $r = ArchiveRecipe::query()->find($e->archive_recipe_id);
             $problem = match (true) {
                 $r === null => 'record_missing',
-                (int) $r->rights_group !== 1 => 'rights_group_not_1',
+                $demo->matches((string) $r->collection, (string) $r->source_slug, (string) $r->record_sha256) => 'demo_record:DEC-02',
+                ! in_array((int) $r->rights_group, self::rightsGroups(), true) => 'rights_group_not_allowed',
                 $r->content_policy !== CatalogRecord::FULL_TEXT => 'not_full_text',
                 (bool) $r->needs_review => 'needs_review_open',
                 $r->exclusion_reason !== null || $r->duplicate_of_id !== null => 'excluded_or_duplicate',
@@ -108,7 +151,8 @@ final class WaveSelector
             $pool[] = [
                 'archive_recipe_id' => $r->id,
                 'record_sha256' => $r->record_sha256,
-                'title' => $e->title,
+                'title' => $r->publicTitle(),
+                'origin_type' => $r->origin_type,
                 'collection' => $e->collection,
                 'origin' => $e->origin,
                 'cluster_key' => $e->cluster_key,
@@ -116,7 +160,7 @@ final class WaveSelector
                 'opportunity' => (float) ($scores[$e->cluster_key] ?? 0),
                 'edition_id' => $e->recipe_edition_id,
                 'page_sha256' => $e->page_sha256,
-                'seo_title' => $p['title'],
+                'seo_title' => $r->publicTitle((string) $p['title']),
                 'meta_description' => $p['meta_description'],
                 'remaining_human_decisions' => $reasons,
             ];

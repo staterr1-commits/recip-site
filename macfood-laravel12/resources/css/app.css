@@ -83,6 +83,8 @@
 
     /* buttons, chips */
     .mf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 999px; font: 600 0.9375rem var(--mf-sans); cursor: pointer; text-decoration: none; border: 1px solid var(--mf-gold); background: var(--mf-gold); color: var(--mf-bg); white-space: nowrap; }
+    /* A long label wraps instead of pushing the page sideways (reflow at 320 px, 200% text). */
+    @media (max-width: 480px) { .mf-btn { white-space: normal; text-align: center; max-width: 100%; padding-block: 8px; } }
     .mf-btn:hover { background: var(--mf-gold2); border-color: var(--mf-gold2); color: var(--mf-bg); }
     .mf-btn-ghost { background: transparent; color: var(--mf-milk); border-color: var(--mf-line2); }
     .mf-btn-ghost:hover { border-color: var(--mf-gold); color: var(--mf-milk); background: var(--mf-card); }
@@ -108,10 +110,10 @@
     .mf-bigsearch input:focus { outline: none; }
     .mf-bigsearch .mf-btn { min-height: 50px; padding: 0 26px; font-size: 1rem; }
     .mf-quick { justify-content: center; margin-top: 20px; }
-    .mf-stats { display: flex; justify-content: center; gap: 36px; margin-top: 30px; color: var(--mf-mute); font-size: 0.875rem; }
+    .mf-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 36px; margin-top: 30px; color: var(--mf-mute); font-size: 0.875rem; }
     .mf-stats b { display: block; font-family: var(--mf-serif); color: var(--mf-milk); font-size: 1.5rem; font-weight: 600; }
     .mf-sec { padding: 52px 0 8px; }
-    .mf-sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+    .mf-sec-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-bottom: 20px; }
     .mf-sec-h .mf-h2 { margin: 0; }
     .mf-sec-h a { font-size: 0.9375rem; white-space: nowrap; }
 
@@ -140,7 +142,7 @@
     .mf-card { height: 100%; }
     .mf-rc { display: flex; flex-direction: column; gap: 6px; height: 100%; background: var(--mf-card); border: 1px solid var(--mf-line); border-radius: var(--mf-r); padding: 18px 18px 16px; color: var(--mf-milk); text-decoration: none; min-height: 160px; transition: border-color .15s, transform .15s; }
     a.mf-rc:hover { border-color: var(--mf-gold); transform: translateY(-2px); color: var(--mf-milk); }
-    .mf-rc .kick { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .mf-rc .kick { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; }
     .mf-rc .t { font-family: var(--mf-serif); font-size: 1.3125rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
     .mf-rc .o { font-family: var(--mf-serif); font-style: italic; color: var(--mf-milk2); font-size: 0.9375rem; }
     .mf-rc .from { font-size: 0.8125rem; color: var(--mf-mute); margin-top: auto; overflow-wrap: anywhere; }
@@ -206,7 +208,7 @@
 
     /* pagination (vendor/pagination/mf.blade.php) */
     .mf-pager { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 34px; flex-wrap: wrap; list-style: none; padding: 0; }
-    .mf-pager a, .mf-pager span { min-width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; border-radius: 999px; border: 1px solid var(--mf-line2); color: var(--mf-milk2); text-decoration: none; font-size: 0.9375rem; }
+    .mf-pager a, .mf-pager span { min-width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; border-radius: 999px; border: 1px solid var(--mf-line2); color: var(--mf-milk2); text-decoration: none; font-size: 0.9375rem; }
     .mf-pager a:hover { border-color: var(--mf-gold); color: var(--mf-milk); }
     .mf-pager [aria-current] span, .mf-pager span[aria-current] { background: var(--mf-gold); border-color: var(--mf-gold); color: var(--mf-bg); font-weight: 700; }
     .mf-pager .gap { border: 0; min-width: 20px; }
@@ -268,6 +270,15 @@
     .mf-panel dd cite { font-style: normal; color: var(--mf-milk); font-weight: 600; }
     .mf-panel p { color: var(--mf-milk2); font-size: 0.9375rem; margin: 0 0 10px; }
     .mf-panel table { width: 100%; font-size: 0.875rem; border-collapse: collapse; }
+    /* Narrow screens and large text: panels never push the page sideways. */
+    .mf-rbody > *, .mf-rhead > * { min-width: 0; }
+    .mf-panel th, .mf-panel td { overflow-wrap: anywhere; }
+    @media (max-width: 480px) {
+        .mf-panel { padding: 16px; }
+        .mf-panel dl { grid-template-columns: 1fr; gap: 2px 0; }
+        .mf-panel dd { margin-bottom: 8px; }
+        .mf-panel table { table-layout: fixed; }
+    }
     .mf-panel th { text-align: left; color: var(--mf-mute); font-weight: 600; padding: 4px 8px 4px 0; }
     .mf-panel td { padding: 6px 8px 6px 0; border-top: 1px solid var(--mf-line); color: var(--mf-milk2); }
     .mf-panel.wide { grid-column: 1 / -1; }

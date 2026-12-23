@@ -5,6 +5,8 @@ namespace App\Support\Integrity;
 use App\Models\ArchiveRecipe;
 use App\Models\Recipe;
 use App\Support\Archive\ArchiveZipReader;
+use App\Support\Gutenberg\GutenbergRecord;
+use App\Support\Gutenberg\GutenbergSource;
 use App\Support\Legacy\LegacyDumpReader;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -48,10 +50,36 @@ final class IntegrityChecker
             throw new RuntimeException('Archive file changed while reading.');
         }
 
-        return $this->compare(ArchiveRecipe::query()->select(array_merge(['id', 'updated_at'], ArchiveRecipe::INTEGRITY_COLUMNS)),
+        // Records imported from other sources (Project Gutenberg) are checked
+        // against their own source by checkGutenberg().
+        return $this->compare(ArchiveRecipe::query()->where('origin_type', ArchiveRecipe::ORIGIN_ARCHIVE)
+            ->select(array_merge(['id', 'updated_at'], ArchiveRecipe::INTEGRITY_COLUMNS)),
             fn (ArchiveRecipe $r) => $r->collection."\n".$r->source_slug,
             fn (ArchiveRecipe $r) => self::fingerprint($r->integrityValues()),
             $source, 'archive_recipes', $sha, $write);
+    }
+
+    /**
+     * Every Project Gutenberg record against the frozen books: book file
+     * SHA-256 = manifest, span = the book's lines, span SHA-256 = record,
+     * and every integrity column plus the shown title = what the import writes.
+     */
+    public function checkGutenberg(string $booksDir, string $manifestPath, string $decisionsPath, bool $write): array
+    {
+        $src = GutenbergSource::open($booksDir, $manifestPath, $decisionsPath);
+        $source = [];
+        foreach ($src->candidates() as [$row, $book, $lines]) {
+            if (GutenbergRecord::refusal($row, $lines) === null) {
+                $source[GutenbergRecord::COLLECTION."\n".GutenbergRecord::slug($row)] =
+                    self::fingerprint(array_merge(GutenbergRecord::integrityValues($row, $book), [GutenbergRecord::cleanTitle((string) $row['title_original'])]));
+            }
+        }
+
+        return $this->compare(ArchiveRecipe::query()->where('origin_type', ArchiveRecipe::ORIGIN_GUTENBERG)
+            ->select(array_merge(['id', 'updated_at', 'title'], ArchiveRecipe::INTEGRITY_COLUMNS)),
+            fn (ArchiveRecipe $r) => $r->collection."\n".$r->source_slug,
+            fn (ArchiveRecipe $r) => self::fingerprint(array_merge($r->integrityValues(), [$r->title])),
+            $source, 'archive_recipes', $src->fingerprint(), $write);
     }
 
     /**

@@ -49,7 +49,7 @@ final class ArchiveSource implements Source
         $host = parse_url((string) $src['url'], PHP_URL_HOST) ?: null;
 
         return new SourceItem(
-            E::ARCHIVE, (string) $r->id, $r->record_sha256, $r->displayTitle(),
+            E::ARCHIVE, (string) $r->id, $r->record_sha256, $r->publicTitle(),
             $r->ingredientLines(), $r->directionSteps(), $status, $reasons,
             archiveRecipeId: $r->id, collection: $r->collection, origin: $src['title'],
             sourceUrl: $src['url'], culture: $r->culture,

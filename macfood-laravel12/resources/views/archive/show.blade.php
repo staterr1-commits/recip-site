@@ -18,9 +18,12 @@
     $book = $attribution->titleForDisplay();
     $author = $attribution->authorLine();
     $culture = $recipe->cultureLabel();
+    // Titles that several records share carry the book and year (title_suffix).
+    $pageTitle = $recipe->publicTitle();
+    $headTitle = $recipe->publicTitle($edition?->title ?: $title);
 @endphp
 
-@section('title', $title)
+@section('title', $pageTitle)
 @section('description', $recipe->metaDescription())
 @section('og_type', 'article')
 @section('canonical', $preview ? route('home') : $recipe->url())
@@ -41,7 +44,7 @@
             ['Home', route('home')],
             ['Historical recipes', route('archive-recipes.index')],
             [$recipe->collectionLabel(), $recipe->collectionUrl()],
-            [$title],
+            [$pageTitle],
         ]" />
 
         <header class="mf-rhead">
@@ -51,7 +54,7 @@
                     @if ($culture && $recipe->culture)<a class="mf-chip" href="{{ route('archive-recipes.cuisine', $recipe->culture) }}">{{ $culture }}</a>@endif
                     @if ($recipe->collectionLabel() !== $culture)<a class="mf-chip" href="{{ $recipe->collectionUrl() }}">{{ $recipe->collectionLabel() }}</a>@endif
                 </div>
-                <h1 class="mf-h1">{{ $edition?->title ?: $title }}</h1>
+                <h1 class="mf-h1">{{ $headTitle }}</h1>
                 @if ($original)<p class="mf-orig">{{ $original }}</p>@endif
                 @if ($book)
                     <p class="mf-from">From <cite>{{ $book }}</cite>{{ $author ? (str_starts_with($author, 'attributed') ? ', ' : ' by ').$author : '' }}{{ $year ? ', '.$year : '' }}</p>

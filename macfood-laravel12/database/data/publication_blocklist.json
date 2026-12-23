@@ -1,0 +1,1186 @@
+{
+  "format": "macfood-publication-blocklist/v1",
+  "reason": "DEC-02 demonstration records: never to be published. Fill approved_by and approved_at to approve this list.",
+  "approved_by": "Власник проєкту MacFood",
+  "approved_at": "2026-12-23",
+  "decision_ref": "DEMO_196_KEYS.csv sha256 5a930acf382044c338eea5f3d39f04c82d1237a1c6954599819cdcf24ab7b5b2 (history/INDEX.md)",
+  "entries": [
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "612d6c612d6d6f64652d626565662d32",
+      "record_sha256": "8df8fa3c0f109d6d6903a882fdc3a368e77b8c2e4b11d277d40b8267f71e6740",
+      "label": "australian-table/a-la-mode-beef-2"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "612d726963682d63616b652d32",
+      "record_sha256": "3231db458c46437205897fdd95c7a48c42c91de6f2164352a4c5a9221fa86cf3",
+      "label": "australian-table/a-rich-cake-2"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "612d73636f7463682d686167676973",
+      "record_sha256": "a2ac00d020490c352af962225dabdfade45b500fa359304d255783e01410c47c",
+      "label": "australian-table/a-scotch-haggis"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "61636964756c617465642d64726f7073",
+      "record_sha256": "ec00ff49ebefee136a8c40701727be1678bfa4de9571a3df2cc110b91dbdefcf",
+      "label": "australian-table/acidulated-drops"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "61696775696c6c65747465732d64652d7269732d64652d76656175",
+      "record_sha256": "4ce9c49d1a5343e428fbb23c11d1ad869c22810f9ea1119788e10d8ce00bd742",
+      "label": "australian-table/aiguillettes-de-ris-de-veau"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "616c652d706f73736574",
+      "record_sha256": "5759bb0bb757724d1f008c50e0bed4ad9ec63b1dc03b15bbc83ed43143feea20",
+      "label": "australian-table/ale-posset"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "616c6d612d70756464696e672d32",
+      "record_sha256": "92a065656d461c4cae5d9b53479bb9ce101333143332edebff704ddbf541a7d7",
+      "label": "australian-table/alma-pudding-2"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "616c6d6f6e642d62697363756974732d33",
+      "record_sha256": "8ab202414b10812084faba24468738df6dba61de53d19ca73484012ac6203781",
+      "label": "australian-table/almond-biscuits-3"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "616c6d6f6e642d70756666732d32",
+      "record_sha256": "494e64380ec0e787ce50911a309bd1b7cc10cb0ba6c3cd290854c6462f0bb744",
+      "label": "australian-table/almond-puffs-2"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "616c6d6f6e642d73706f6e67652d63616b652d32",
+      "record_sha256": "0c06a5a7048515ef29310b503242dd1c30c44289532c806f6ba2fc3e913022f3",
+      "label": "australian-table/almond-sponge-cake-2"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "616d65726963616e2d6d696e63656d656174",
+      "record_sha256": "c94dd3d48ecf92b2c598de8deb0a1a85af629c36ed67d8a2ff2ab82eea23c6ee",
+      "label": "australian-table/american-mincemeat"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "616d65726963616e2d707566666574732d666f722d7465612d6f722d627265616b66617374",
+      "record_sha256": "f42f12206ee53df1a97a1d6e400e39d142fdc485a56d5097c2f2e55842919cf0",
+      "label": "australian-table/american-puffets-for-tea-or-breakfast"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "616e2d61697463682d6f722d682d626f6e652d6f662d62656566",
+      "record_sha256": "369ed5fa7f36ab9c7f87c2b4322c7b0c13d943f93d6de4b3ef7576206f769070",
+      "label": "australian-table/an-aitch-or-h-bone-of-beef"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "616e2d69726973682d73746577",
+      "record_sha256": "862d75fe135586c69dcef7fde0e387ea6fab6861b12d433cc72ed5e260cddb0a",
+      "label": "australian-table/an-irish-stew"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "616e2d756e657863657074696f6e61626c652d646576696c",
+      "record_sha256": "2777fe40cd6cef18f9285ef2c5d5b4996edbc9a9572e4f9c28f051ec6ae032a7",
+      "label": "australian-table/an-unexceptionable-devil"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "616e63686f76696573",
+      "record_sha256": "b7af38807597a5d4bb5d2fb7df34e295eeaef78a217e7d4113cd4cee89abc8fb",
+      "label": "australian-table/anchovies"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "6170706c652d616e642d6f6e696f6e2d636f6d706f756e64",
+      "record_sha256": "a91e8ece022c40e90bd6d2f27dbf3464e8e455b69d54499a6e9538eb36b0ff57",
+      "label": "australian-table/apple-and-onion-compound"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "6170706c652d62726561642d6672656e6368",
+      "record_sha256": "9763e47963af9415c2419e535190d67c0d392d4a2b0643b567529961ae6fbc3b",
+      "label": "australian-table/apple-bread-french"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "6170706c652d6a656c6c792d37",
+      "record_sha256": "308c19eeb758d93336008d0d2a02803dc47f6747d5624fbf9236664ce2111ca3",
+      "label": "australian-table/apple-jelly-7"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "6170706c652d73617563652d38",
+      "record_sha256": "8b93a0e72a2e5f613b5db67876c18c173ecdfe0e59d16c08fab1eaa93d05149e",
+      "label": "australian-table/apple-sauce-8"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "6170706c65616465",
+      "record_sha256": "19cf418d3c2b611e405e0d32a85845820d35fb35e123717f57639ecd0dae1b2a",
+      "label": "australian-table/appleade"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "6170706c65732d612d6c612d6372656d6f6e61",
+      "record_sha256": "4835c5b323e755cbf5206625d2932fbc9c69d0364e9b9eddb2deccf4a6a7dba8",
+      "label": "australian-table/apples-a-la-cremona"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "61707269636f742d6472696e6b",
+      "record_sha256": "836a2cbfb102cc7978943760924f5d04bc206a2a95e85fcdd9ac895143b64ccb",
+      "label": "australian-table/apricot-drink"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "6172726f77726f6f742d626c616e632d6d616e67652d35",
+      "record_sha256": "cc8e126a19879cb0546b1ed1046256a95aceceea4a32f4b7ff499f2a7677905b",
+      "label": "australian-table/arrowroot-blanc-mange-5"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "6172746966696369616c2d7965617374",
+      "record_sha256": "f67281f2f11a2aada914dc052c63a7a3939452676a9c741ad68d467c05252ecd",
+      "label": "australian-table/artificial-yeast"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "6173682d63616b652d32",
+      "record_sha256": "eb5fc56cfa0fd6862d4a380a7a5cadc2f6da1f5fb566646927727fcc63361ea6",
+      "label": "australian-table/ash-cake-2"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "6173706172616775732d34",
+      "record_sha256": "dbe5c6b89f763a3e91e1592e5a9060d98cd019a431a5057f378e25d080d2b00c",
+      "label": "australian-table/asparagus-4"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "6174686f6c2d62726f7365",
+      "record_sha256": "8e5b83e91f44754cfb54ad4f2e1e553c1ee5cc64d08829e5194dfd814b1b2a42",
+      "label": "australian-table/athol-brose"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "61756e742d6e656c6c792d732d70756464696e672d32",
+      "record_sha256": "5277613ae66a6b379f0d7c1f180fb140138476ec9506a45261e9b4386ef32b37",
+      "label": "australian-table/aunt-nelly-s-pudding-2"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "62616261",
+      "record_sha256": "901038d68031b79a7de83721e042d9a4d038e56ebbbd35b01df832ebe249d880",
+      "label": "australian-table/baba"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "62616368656c6f722d732d70756464696e672d32",
+      "record_sha256": "57dccafb50c5bdbdcb853d6ecee7df18d45d15224b49422603e5747f5a1929f2",
+      "label": "australian-table/bachelor-s-pudding-2"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "6261636f6e2d776974682d677265656e2d706561732d6f722d6265616e73",
+      "record_sha256": "57c15b9ba093ee5b5e68b489b0f42ab226406be8b37e358f2cf9413ce207b401",
+      "label": "australian-table/bacon-with-green-peas-or-beans"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "6261646d696e746f6e",
+      "record_sha256": "77a7117f4a8e12f5d4f1079e31fd694a0a04c1de0c4927b3eff89b78cf313e4d",
+      "label": "australian-table/badminton"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "62616b65642d6170706c65732d3131",
+      "record_sha256": "f0b5c9d6f8e4baf0dd0d67328ec3456322aa12e9583a337997ca5d9a78696916",
+      "label": "australian-table/baked-apples-11"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "62616b65642d6c656d6f6e2d70756464696e67",
+      "record_sha256": "371a10029180df275afcc3a689b74af9eb3368fa81c37752c9388837c70daca2",
+      "label": "australian-table/baked-lemon-pudding"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "62616b65642d726963652d70756464696e672d32",
+      "record_sha256": "8d36fc570ab89a07bab8ba00278a34dc7b5ebd39f6db558883ca1e6302859d3a",
+      "label": "australian-table/baked-rice-pudding-2"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "62616e627572792d63616b6573",
+      "record_sha256": "56f970321b4d520bad70ba40d4f8327f703e533b78623e2db68fd23076a94db6",
+      "label": "australian-table/banbury-cakes"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "62616e67",
+      "record_sha256": "1c87dca4df5c1d9cb09c53f68e80bb3dbe386f55de37792ea83cf5f70b1ad8ab",
+      "label": "australian-table/bang"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "6261726c65792d62616e6e6f636b73",
+      "record_sha256": "2711b7035253e0198aaf4d78795218d91bdd9c37c939ef5a115b6531441b78d7",
+      "label": "australian-table/barley-bannocks"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "6261726c65792d7375676172",
+      "record_sha256": "92a8b4c1a9615e6b482997b3bb19b30f609e02e9c7d788a4aa2714b9b0585c3d",
+      "label": "australian-table/barley-sugar"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "626174682d62756e732d32",
+      "record_sha256": "3f4260f43d2e24d1261a2838d756877209386f0990557d0a679194a2cab7641f",
+      "label": "australian-table/bath-buns-2"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "6261747465722d70756464696e672d36",
+      "record_sha256": "fbdca7856ec4cc1fceae888d2f56ea8c2c997caff131bf58c69ca6c40f34edde",
+      "label": "australian-table/batter-pudding-6"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "62656368616d656c2d73617563652d32",
+      "record_sha256": "f0be493856e56c60308771bcbaaea0e2d7484e4c6ee1b559cdcb7238fb2b8f8c",
+      "label": "australian-table/bechamel-sauce-2"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "626565662d62726f7468",
+      "record_sha256": "85d4c4f43fe47489267891485d9efa2502987ccaf72d15dc2cfccf588f0ebad3",
+      "label": "australian-table/beef-broth"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "626565662d656e2d6d69726f746f6e",
+      "record_sha256": "4cea7e5b179ed36d92c4a6ee79a19bd4bd520454257e2289dce887b87a41e8c2",
+      "label": "australian-table/beef-en-miroton"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "626565662d6772617679",
+      "record_sha256": "54e2352bbff445cfa32ab73a21116df118e8c8e29600f553dbcf9d07ddcaa5f7",
+      "label": "australian-table/beef-gravy"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "626565662d6f6c697665732d36",
+      "record_sha256": "1d95f1e65b4686fea73e149fdaf0995f976a9fc5d940cb4254821ac7dba266c5",
+      "label": "australian-table/beef-olives-6"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "626565662d6f722d7665616c2d656e2d726f756c616465",
+      "record_sha256": "15c9b9ef8ddd08caa285d2f6e2d054ae2e3f862aeaf4a228da55de0e113b719b",
+      "label": "australian-table/beef-or-veal-en-roulade"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "626565662d737465616b2d70756464696e672d32",
+      "record_sha256": "ebb72622dec90c0ca38cfbb112b449060e61b639e643a24cbc5856f305b9c21f",
+      "label": "australian-table/beef-steak-pudding-2"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "626565662d737465616b732d616e642d6f6e696f6e73",
+      "record_sha256": "26c5492111fe957aec48b78d98366c946f7d2e8807f11ddbe99eee4ba266bc76",
+      "label": "australian-table/beef-steaks-and-onions"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "626565662d7465612d6f722d62726f776e2d6772617679",
+      "record_sha256": "bafea1abd1996bc60688dbb1a478ca4b27b4604dd913df5a668e2e8f9b5303a8",
+      "label": "australian-table/beef-tea-or-brown-gravy"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "62656c7669646572652d63616b6573",
+      "record_sha256": "93de0f096be7bd1ea0eb1ee8594127d2c4b2eef19b6e28352b9ecb7ef783a141",
+      "label": "australian-table/belvidere-cakes"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "62696e646f6e2d6175782d6c6567756d6573",
+      "record_sha256": "e17dedc6ae11fa1893beec089f426d9dac6141b7362666fcf1d834a049b60d46",
+      "label": "australian-table/bindon-aux-legumes"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "62696e6f6c6573",
+      "record_sha256": "9454b08f7e3082d1850197ca52458c6fdce1e3baa7c50a8fc894c1c63e6c065d",
+      "label": "australian-table/binoles"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "626973637569742d64726f7073",
+      "record_sha256": "292f4f385f38d4307425d50887a6700623da871d0eb2c2d61ab73af2c1f60f20",
+      "label": "australian-table/biscuit-drops"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "62697363756974732d612d6c612d6672616e6361697365",
+      "record_sha256": "9b042d8e3adfc09fbc590ffc0fe0446b9ab7f26268ea8cc04bd516b542f19937",
+      "label": "australian-table/biscuits-a-la-francaise"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "626973686f70",
+      "record_sha256": "3b50a835188ee5cf620912df0131eb9195438244233afe7bfadabdc44b4d71eb",
+      "label": "australian-table/bishop"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "626c61636b2d70756464696e6773",
+      "record_sha256": "7e22f0a6de348cd2989e31261b17eeac373c9b354c33063e0140b15b8389c3e3",
+      "label": "australian-table/black-puddings"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "626c616e632d6d616e67652d38",
+      "record_sha256": "2e192ea025027facb2320a533662ffa5a8290e115fac9bcd17198eb53f45bd28",
+      "label": "australian-table/blanc-mange-8"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "626c6f772d6d792d736b756c6c",
+      "record_sha256": "3d2bed9c1322405e86f01172ad9806d2276f69161461a8944dfb5e5ddb870b97",
+      "label": "australian-table/blow-my-skull"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "626f696c65642d636f64",
+      "record_sha256": "344bb550fb7f8bd8cc2235444011319a4818026929553d530ba1e8b47dd15cd8",
+      "label": "australian-table/boiled-cod"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "626f696c65642d637573746172642d34",
+      "record_sha256": "d9c2366f956f80d0cbf319f95d1e851dfc063a474a86e3346d8a9f4ffb45967b",
+      "label": "australian-table/boiled-custard-4"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "626f696c65642d6c65672d6f662d6d7574746f6e2d35",
+      "record_sha256": "863f1c8ce345729f177809a047dd73c28ac41598dbefce31096fd9d08597d1c7",
+      "label": "australian-table/boiled-leg-of-mutton-5"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "626f696c65642d7475726b65792d37",
+      "record_sha256": "0daf394c54e1046623ac821f11786ec03321708a5777ffa2c89ee3388e2fddda",
+      "label": "australian-table/boiled-turkey-7"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "626f7264656175782d63616b65",
+      "record_sha256": "11254aee7113a5666cbac90d6f4375972f42a200c93524c7c7871341fa87f6d9",
+      "label": "australian-table/bordeaux-cake"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "626f75696c6c6f6e2d6175782d686572626573",
+      "record_sha256": "2b5146d886a3dfb7bbff604980dc5c3fef83aa10acaafcaa6d5b063bfc849542",
+      "label": "australian-table/bouillon-aux-herbes"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "6272617a696c69616e2d73746577",
+      "record_sha256": "696cd97eedbba44a5d82ada290296229e6598752d72a11527794de11a05ef35a",
+      "label": "australian-table/brazilian-stew"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "62726561642d616e642d6275747465722d70756464696e672d38",
+      "record_sha256": "7a7f9c459a86677a6575cae099cc665191c3d4c4ac6775c2e70c83c3a58be950",
+      "label": "australian-table/bread-and-butter-pudding-8"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "6272656173742d6f662d7665616c2d776974682d677265656e2d70656173",
+      "record_sha256": "2e7b3c23c6071cf4168253f21850d848bc96df62af8a965d6a7de8164b288e90",
+      "label": "australian-table/breast-of-veal-with-green-peas"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "6272696768746f6e2d6269736375697473",
+      "record_sha256": "cc6c27059dc995a9d40e32d4828ef52db828d29b08ccb41562290ba96b34c94f",
+      "label": "australian-table/brighton-biscuits"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "62726f696c65642d63686f70732d616e642d737465616b73",
+      "record_sha256": "7d5e29de9597e88f9da2812b02ea300334dc94948f025dc35146bf8fd5b0cbd4",
+      "label": "australian-table/broiled-chops-and-steaks"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "62726f74682d612d6c612d6d696e757465",
+      "record_sha256": "778ce03bef30c212c8f9cc909a04ab448b9c69380d91dd63f060c34538a08a7a",
+      "label": "australian-table/broth-a-la-minute"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "62726f74682d626f75696c6c6f6e",
+      "record_sha256": "01ec545a8ba613175118c086713ab7bd06b28916ee629b5ada2a36dbae095367",
+      "label": "australian-table/broth-bouillon"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "6275726e742d627574746572",
+      "record_sha256": "7f791b187edc69f92232740c7c86c12c2b86507b22930782cf8097766143031f",
+      "label": "australian-table/burnt-butter"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "62757474657265642d746f646479",
+      "record_sha256": "bbf29f5521fb3ffb4d5bd5c90369f6204461d1e9d459170cddec73d6b32fdbc7",
+      "label": "australian-table/buttered-toddy"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "63616c662d732d666f6f742d62726f74682d32",
+      "record_sha256": "d9f8650ea69e5d4a86a658ef63494f1148efa3ce0120e84d4a3cda1197d7d50b",
+      "label": "australian-table/calf-s-foot-broth-2"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "63616c662d732d686561642d6861736865642d32",
+      "record_sha256": "2e145e21f7b252bb28badac8c195ad597ead1f55454c3f1f9013f20203b8daeb",
+      "label": "australian-table/calf-s-head-hashed-2"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "6361707461696e2d732d6269736375697473",
+      "record_sha256": "341db64c2d6a4df2c5e137ccc6cc5f0d8fd4862a829d2671b43f981363e5894c",
+      "label": "australian-table/captain-s-biscuits"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "636172616d656c2d32",
+      "record_sha256": "dd1b0885efd7d8f64ecb5fea3593e045ccd2208891984e0ab10cf46487a526c3",
+      "label": "australian-table/caramel-2"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "63686565736563616b6573",
+      "record_sha256": "4a5ba0594f40f09eeff90a4dbf179c2b847ad446540b7737c1923aed250aeaf0",
+      "label": "australian-table/cheesecakes"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "636869636b656e2d62726f74682d35",
+      "record_sha256": "a6a8712f76761ad114e9d8d1af42242740e6cf730d3cdfaf948717a1195b7937",
+      "label": "australian-table/chicken-broth-5"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "6368696c6c692d76696e656761722d32",
+      "record_sha256": "a86727e01c7dbcd2119e975b8be13963db2b37e9e4069da055abe2ce3bfd2c0e",
+      "label": "australian-table/chilli-vinegar-2"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "636f627572672d70756464696e67",
+      "record_sha256": "4897d85c31e1282d9b42c9c061f890c5686dd8fe3bc73dae6681a551481e4a85",
+      "label": "australian-table/coburg-pudding"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "636f636b2d612d6c65656b69652d32",
+      "record_sha256": "215fa4a62a0405262011f3e4fdb6f78509410796466d28dafcb520f104397ecd",
+      "label": "australian-table/cock-a-leekie-2"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "636f6c642d7475726b65792d676f6f73652d666f776c2d63",
+      "record_sha256": "b68ca44d2b0131be03ed95a685baa50841837226fedb347ed7a1db9a5bdc1303",
+      "label": "australian-table/cold-turkey-goose-fowl-c"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "636f6c6c6567652d70756464696e67732d32",
+      "record_sha256": "d993f9c5dcd3faeae41f27be255c8f0e49752bdff408438dd81c90647b989c95",
+      "label": "australian-table/college-puddings-2"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "636f6d6669742d62756e73",
+      "record_sha256": "a56496021eb03267f379f01946a90de16028edd04f80d41fda47528a98b6ce7a",
+      "label": "australian-table/comfit-buns"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "636f6d6d6f6e2d736565642d63616b652d32",
+      "record_sha256": "ae0108f35987b2d5683196a48f1c118f816079a1b454dda7a8f705015a7a8aa7",
+      "label": "australian-table/common-seed-cake-2"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "636f6d706f74652d6f662d6170706c65732d33",
+      "record_sha256": "90f7ce240ddb1ad3be8582edb25cfd17206a5bd4bc8abe10bc34be7a6c1b2e8c",
+      "label": "australian-table/compote-of-apples-3"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "636f6e6765722d736f75702d696e2d7468652d6a65727365792d6d6f6465",
+      "record_sha256": "4ce7c6ecb6f7cdff38452c47ab8782152544162ebaa2b06029fbe868f7b0cf9d",
+      "label": "australian-table/conger-soup-in-the-jersey-mode"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "636f6f6c2d74616e6b617264",
+      "record_sha256": "5da09548a7ce80de463f2be19b873b9540ea4a6987cfe3cd5b335386b2465154",
+      "label": "australian-table/cool-tankard"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "636f74656c65747465732d6c612d736f7562697365",
+      "record_sha256": "6c30be11900182aa32b367ec3e756ce161b24251006975c943090635906796c5",
+      "label": "australian-table/cotelettes-la-soubise"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "636f74746167652d736f7570",
+      "record_sha256": "b4c5b1756f49d9fa14c412a2fa329a8427e44ac3c00ed29ab8701e2b61b56db6",
+      "label": "australian-table/cottage-soup"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "636f772d6865656c2d626f696c6564",
+      "record_sha256": "fa126b6fbb094e5fb2fd61a1465a1d116b6d24deb1bf639f052710f4ce2b1fb3",
+      "label": "australian-table/cow-heel-boiled"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "637261636b6e656c732d616d65726963616e",
+      "record_sha256": "45100449d3a693e17dca528d9c76664c34169559134e42d20cb8dc792c9574a3",
+      "label": "australian-table/cracknels-american"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "63726179666973682d32",
+      "record_sha256": "8f5d30017856d4273f3864a31eed3832b8b19df2a3ab3f17f994d7ba6d991e80",
+      "label": "australian-table/crayfish-2"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "6372756d706574732d35",
+      "record_sha256": "1e286dbce601ae226e705afaab89b3a5f9c02c8b9f6f3fbba6ac0e5b6a6452d4",
+      "label": "australian-table/crumpets-5"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "63757272616e742d64756d706c696e67732d33",
+      "record_sha256": "56ca0c6bc10d3c5dd80498b49c7dc5deb3ad32f95f986402c1d5e1a41879ac4e",
+      "label": "australian-table/currant-dumplings-3"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "63757272792d33",
+      "record_sha256": "98d380d3ada62a6a7744066848b5c28467bbf2a0cd7527fe2bcf4297aab2859f",
+      "label": "australian-table/curry-3"
+    },
+    {
+      "collection_hex": "6175737472616c69616e2d7461626c65",
+      "source_slug_hex": "6375746c6574732d612d6c612d6d61696e74656e6f6e",
+      "record_sha256": "b7206a8f0bda46bad67d24a2151d38475cb60dba29053052d8f4c44f193a950d",
+      "label": "australian-table/cutlets-a-la-maintenon"
+    },
+    {
+      "collection_hex": "696e6469616e2d6b69746368656e",
+      "source_slug_hex": "626f696c65642d63686f7073",
+      "record_sha256": "6bf7aa1d22d6c349172dc38b41f6217f83b59acedf973d5bee86448c6905da1c",
+      "label": "indian-kitchen/boiled-chops"
+    },
+    {
+      "collection_hex": "696e6469616e2d6b69746368656e",
+      "source_slug_hex": "626f75696c6c616261697373652d32",
+      "record_sha256": "ff4285daba23413f6294224299ada4a5259e1baf371164f460b8c29abbae4a37",
+      "label": "indian-kitchen/bouillabaisse-2"
+    },
+    {
+      "collection_hex": "696e6469616e2d6b69746368656e",
+      "source_slug_hex": "6272757373656c732d7370726f7574732d612d6c612d706f756c65747465",
+      "record_sha256": "db4a5078a0626b129c8e60995f9696a5344e02677270c7ff4b4aa85e7acdbf44",
+      "label": "indian-kitchen/brussels-sprouts-a-la-poulette"
+    },
+    {
+      "collection_hex": "696e6469616e2d6b69746368656e",
+      "source_slug_hex": "63616e646965642d6261656c",
+      "record_sha256": "6c16ff14dcc14294e5753c88a8922a0ab4398460a93aaf5f668073d1295bca93",
+      "label": "indian-kitchen/candied-bael"
+    },
+    {
+      "collection_hex": "696e6469616e2d6b69746368656e",
+      "source_slug_hex": "636869636b656e2d73742d6c616d626572742d66617368696f6e",
+      "record_sha256": "20a23caf69eaa775638392e61b2de61dca950197330efdd29ce43633c9dbdeda",
+      "label": "indian-kitchen/chicken-st-lambert-fashion"
+    },
+    {
+      "collection_hex": "696e6469616e2d6b69746368656e",
+      "source_slug_hex": "636f6e736f6d6d652d61752d6d61636361726f6e69",
+      "record_sha256": "ef687bc4e1b90f85d3bf39d5258f5fe1246d71b98813e416e25a7d71593965a6",
+      "label": "indian-kitchen/consomme-au-maccaroni"
+    },
+    {
+      "collection_hex": "696e6469616e2d6b69746368656e",
+      "source_slug_hex": "64616d736f6e2d6368656573652d34",
+      "record_sha256": "494fde21fb7ee8672c64ca0bd7ebf50e06987465e5432875b91b6f35e6d9294b",
+      "label": "indian-kitchen/damson-cheese-4"
+    },
+    {
+      "collection_hex": "696e6469616e2d6b69746368656e",
+      "source_slug_hex": "68696c73612d666973682d67726176792d6375727279",
+      "record_sha256": "c7bbbc2c7c74bb91bb011ca0c6cfb1a6449e2e85016802748e7723fab920b897",
+      "label": "indian-kitchen/hilsa-fish-gravy-curry"
+    },
+    {
+      "collection_hex": "696e6469616e2d6b69746368656e",
+      "source_slug_hex": "6c696d652d6672697474657273",
+      "record_sha256": "6d916acc52e6a63dcff3d8dc1dc050f02cbf801c9a94ffba92d4e34f9c2c5301",
+      "label": "indian-kitchen/lime-fritters"
+    },
+    {
+      "collection_hex": "696e6469616e2d6b69746368656e",
+      "source_slug_hex": "6d7574746f6e2d627261696e732d616e642d6c6f76652d6170706c6573",
+      "record_sha256": "20f8035bf0c6577736e255a3ba6a717ef7bbd43684c58f363fb2b5f8eabd6f58",
+      "label": "indian-kitchen/mutton-brains-and-love-apples"
+    },
+    {
+      "collection_hex": "696e6469616e2d6b69746368656e",
+      "source_slug_hex": "6f72616e67652d6d61726d616c6164652d3131",
+      "record_sha256": "fb30c278fa4e3d017b1dec54a90c2d48a835bf7681291bbb8bca90cd4a7cf347",
+      "label": "indian-kitchen/orange-marmalade-11"
+    },
+    {
+      "collection_hex": "696e6469616e2d6b69746368656e",
+      "source_slug_hex": "726564756365642d667269747465722d626174746572",
+      "record_sha256": "e3b551fcb15136c6d3bd201e831981b2ac1c133152090165642a1a4374f8aa67",
+      "label": "indian-kitchen/reduced-fritter-batter"
+    },
+    {
+      "collection_hex": "696e6469616e2d6b69746368656e",
+      "source_slug_hex": "726f6173742d686172652d32",
+      "record_sha256": "300e99a1bf73573321970a840b446f537ef716bc75d643ba40ec90798ee643f5",
+      "label": "indian-kitchen/roast-hare-2"
+    },
+    {
+      "collection_hex": "696e6469616e2d6b69746368656e",
+      "source_slug_hex": "726f6c6c65642d6d7574746f6e",
+      "record_sha256": "876f71c764a63769089a4d6bb810c0cee3e8a7c0122876de88fe22e1054df488",
+      "label": "indian-kitchen/rolled-mutton"
+    },
+    {
+      "collection_hex": "696e6469616e2d6b69746368656e",
+      "source_slug_hex": "74616d6172696e642d66697368",
+      "record_sha256": "a69ba64619ad61caddef60d8c54404d90d9d36220a0c9203b19b0b53c12251bc",
+      "label": "indian-kitchen/tamarind-fish"
+    },
+    {
+      "collection_hex": "696e6469616e2d6b69746368656e",
+      "source_slug_hex": "746f2d626f696c2d706f7461746f65732d32",
+      "record_sha256": "606cf27b60a78d9824f729a7a5c09040a55ef7fa1d50f624c1363e7a2d9b2723",
+      "label": "indian-kitchen/to-boil-potatoes-2"
+    },
+    {
+      "collection_hex": "6a65776973682d6b69746368656e",
+      "source_slug_hex": "612d626f6c612d642d68697370616e696f6c61",
+      "record_sha256": "1e1b85f708234cc3cbded196c868427c8f639cc6b6f31138d0f90853b489a616",
+      "label": "jewish-kitchen/a-bola-d-hispaniola"
+    },
+    {
+      "collection_hex": "6a65776973682d6b69746368656e",
+      "source_slug_hex": "612d7361766f7572792d7761792d6f662d726f617374696e672d612d666f776c2d32",
+      "record_sha256": "6a0855e18aabaf9d75a426a786dcd74228c4ff2a85e5197c297041e404fcbf57",
+      "label": "jewish-kitchen/a-savoury-way-of-roasting-a-fowl-2"
+    },
+    {
+      "collection_hex": "6a65776973682d6b69746368656e",
+      "source_slug_hex": "66696c6c65742d6f662d736f6c65732d6672696564",
+      "record_sha256": "c8c767ff69eb2aac2b79623959fa8ec79e42704fb27d39c6df0276dfc208267e",
+      "label": "jewish-kitchen/fillet-of-soles-fried"
+    },
+    {
+      "collection_hex": "6a65776973682d6b69746368656e",
+      "source_slug_hex": "68616d616e2d732d6672697474657273",
+      "record_sha256": "f978005560c4aa9be3a0520fda79e93c7a522da1cf036d05e96615596528fce6",
+      "label": "jewish-kitchen/haman-s-fritters"
+    },
+    {
+      "collection_hex": "6a65776973682d6b69746368656e",
+      "source_slug_hex": "6b6e75636b6c652d6f662d7665616c2d736f7570",
+      "record_sha256": "ff54f7a71d2356aefa4415d5a1b9c5f7d3541372dcd198aa0103dd4679af14ae",
+      "label": "jewish-kitchen/knuckle-of-veal-soup"
+    },
+    {
+      "collection_hex": "6a65776973682d6b69746368656e",
+      "source_slug_hex": "7069636b6c65642d6e61737475727469756d732d32",
+      "record_sha256": "97dbb3b00e86ba739f73265b05e2cb578b21f73641d3eb37e678ad231f6951f2",
+      "label": "jewish-kitchen/pickled-nasturtiums-2"
+    },
+    {
+      "collection_hex": "6a65776973682d6b69746368656e",
+      "source_slug_hex": "7069652d6d6164652d66726f6d2d636f6c642d7665616c",
+      "record_sha256": "8cb178cbaab39dfec6118a73223b0bfb204f0fd414889a60903a8d46a2980e95",
+      "label": "jewish-kitchen/pie-made-from-cold-veal"
+    },
+    {
+      "collection_hex": "6a65776973682d6b69746368656e",
+      "source_slug_hex": "706c756d2d6a616d2d32",
+      "record_sha256": "1b806ad096cc29a257dcad01bcba68c68415f034a82795b94e2799d8b935c05e",
+      "label": "jewish-kitchen/plum-jam-2"
+    },
+    {
+      "collection_hex": "6a65776973682d6b69746368656e",
+      "source_slug_hex": "7261676f75742d62656566",
+      "record_sha256": "8a0e3c2cab80dae0eb2e9dc4cbf17da1dc34f7d3ba39971578d991752810c12a",
+      "label": "jewish-kitchen/ragout-beef"
+    },
+    {
+      "collection_hex": "6a65776973682d6b69746368656e",
+      "source_slug_hex": "736f75702d64652d706f6973736f6e2d6f722d666973682d736f7570",
+      "record_sha256": "2505cd803c126e53109549caf9c9ee588399fbb9a7a4d914378baddf9c129f24",
+      "label": "jewish-kitchen/soup-de-poisson-or-fish-soup"
+    },
+    {
+      "collection_hex": "6a65776973682d6b69746368656e",
+      "source_slug_hex": "736f757365642d6d61636b6572656c",
+      "record_sha256": "5a769ca7ddcd49cd02ce7d552cdc4d4f7f77bcc3e553bc437fca44e3fa9f0431",
+      "label": "jewish-kitchen/soused-mackerel"
+    },
+    {
+      "collection_hex": "6a65776973682d6b69746368656e",
+      "source_slug_hex": "746f2d62616b652d737072617473",
+      "record_sha256": "170bd809588ca5a7fe9acb71965a1d428cfdf907b4af6a765de04bcb467d5cbd",
+      "label": "jewish-kitchen/to-bake-sprats"
+    },
+    {
+      "collection_hex": "6a65776973682d6b69746368656e",
+      "source_slug_hex": "746f2d6d616b652d70756e6368",
+      "record_sha256": "cefb5edcefe7da409f73f1469416d153a51daf2094e870c40709df892c45b45a",
+      "label": "jewish-kitchen/to-make-punch"
+    },
+    {
+      "collection_hex": "6a65776973682d6b69746368656e",
+      "source_slug_hex": "746f2d7069636b6c652d6d656c6f6e2d6d616e676f6573",
+      "record_sha256": "757d551c7da7634e8a9333daabf068abd3fd21e5c84fd96d22eef618bd90c8bb",
+      "label": "jewish-kitchen/to-pickle-melon-mangoes"
+    },
+    {
+      "collection_hex": "6a65776973682d6b69746368656e",
+      "source_slug_hex": "746f2d737465772d636f6c642d706f756c7472792d776974682d766567657461626c6573",
+      "record_sha256": "3e63926b8556684c022e2f62a4a3255172ccf179a895f0699aac264662829d0e",
+      "label": "jewish-kitchen/to-stew-cold-poultry-with-vegetables"
+    },
+    {
+      "collection_hex": "6a65776973682d6b69746368656e",
+      "source_slug_hex": "766567657461626c652d6d6172726f77732d66696c6c65642d776974682d666f726365642d6d656174",
+      "record_sha256": "13c23b17b4f5f6cec29d48bd415370656db661e8c0d7534606b107f654ac5630",
+      "label": "jewish-kitchen/vegetable-marrows-filled-with-forced-meat"
+    },
+    {
+      "collection_hex": "6c6f75697369616e612d6372656f6c65",
+      "source_slug_hex": "616e6f746865722d637265616d2d63616b652d776974682d63727573742d616e642d637265616d",
+      "record_sha256": "9907d03f14cee99549345667e0ce267065976f6ccd7047e02a2b96e7ca79eacf",
+      "label": "louisiana-creole/another-cream-cake-with-crust-and-cream"
+    },
+    {
+      "collection_hex": "6c6f75697369616e612d6372656f6c65",
+      "source_slug_hex": "6170706c652d706f742d7069652d32",
+      "record_sha256": "f699ecda118f74e07bb5dde904ed338d8afeb58433a2aa26d93a99308eb876a5",
+      "label": "louisiana-creole/apple-pot-pie-2"
+    },
+    {
+      "collection_hex": "6c6f75697369616e612d6372656f6c65",
+      "source_slug_hex": "636f666665652d63616b652d32",
+      "record_sha256": "8764205f5d580d482441156dd971126b46d07181849c84fdbf916d800fabad55",
+      "label": "louisiana-creole/coffee-cake-2"
+    },
+    {
+      "collection_hex": "6c6f75697369616e612d6372656f6c65",
+      "source_slug_hex": "636f756e7472792d66726965642d636869636b656e73",
+      "record_sha256": "fde35f66179dbddee3d5f9760231914df85612d3e5399c3da528b29052ea7a4b",
+      "label": "louisiana-creole/country-fried-chickens"
+    },
+    {
+      "collection_hex": "6c6f75697369616e612d6372656f6c65",
+      "source_slug_hex": "6765726d616e2d6c61646965732d66696e676572732d32",
+      "record_sha256": "3789b8b8a551810f3acd3e5ced9dd1bc5fd7fe42b34de9aa7e938b4f87a6bee7",
+      "label": "louisiana-creole/german-ladies-fingers-2"
+    },
+    {
+      "collection_hex": "6c6f75697369616e612d6372656f6c65",
+      "source_slug_hex": "67726168616d2d6d756666696e732d666f722d64797370657074696373",
+      "record_sha256": "8c43c13f8b55b7e37bc52b181213234f2743ebd53bb3baf13b2465d1095f8a3b",
+      "label": "louisiana-creole/graham-muffins-for-dyspeptics"
+    },
+    {
+      "collection_hex": "6c6f75697369616e612d6372656f6c65",
+      "source_slug_hex": "677265656e2d636f726e2d736f75702d766572792d64656c6963617465",
+      "record_sha256": "ec7d65c23c732c83d19325c613342bb43029a226a8551a311978dc82f4dbc3ee",
+      "label": "louisiana-creole/green-corn-soup-very-delicate"
+    },
+    {
+      "collection_hex": "6c6f75697369616e612d6372656f6c65",
+      "source_slug_hex": "686f7273657261646973682d7361756365",
+      "record_sha256": "094b340313497398a1d1c4a7d702460b6e6b719d327f4eba915087755715273b",
+      "label": "louisiana-creole/horseradish-sauce"
+    },
+    {
+      "collection_hex": "6c6f75697369616e612d6372656f6c65",
+      "source_slug_hex": "6875636b6c652d6f722d77686f72746c6562657272792d706965",
+      "record_sha256": "3908d58026e5ef643d09ac0b1633e3caad9daeafad95495c398ce60451719f60",
+      "label": "louisiana-creole/huckle-or-whortleberry-pie"
+    },
+    {
+      "collection_hex": "6c6f75697369616e612d6372656f6c65",
+      "source_slug_hex": "6c697665722d616e642d68616d2d666f7263652d6d6561742d666f722d7374756666696e67",
+      "record_sha256": "af2ef5e3fe87e9cdf94e219041304341f94e139cdd1bec531c64c0d9529419e0",
+      "label": "louisiana-creole/liver-and-ham-force-meat-for-stuffing"
+    },
+    {
+      "collection_hex": "6c6f75697369616e612d6372656f6c65",
+      "source_slug_hex": "6d696e63652d7069652d6d656174",
+      "record_sha256": "23071c3eab2e5ad8ca0e3370c82925a8d1f716b4a6a1439291609e3ede59ca9e",
+      "label": "louisiana-creole/mince-pie-meat"
+    },
+    {
+      "collection_hex": "6c6f75697369616e612d6372656f6c65",
+      "source_slug_hex": "6d6973732d626565636865722d732d706f7461746f2d7965617374",
+      "record_sha256": "5a3cea7986bc0d25275d8cec486c09417e15ffcf2e429c83a23ad1190475b369",
+      "label": "louisiana-creole/miss-beecher-s-potato-yeast"
+    },
+    {
+      "collection_hex": "6c6f75697369616e612d6372656f6c65",
+      "source_slug_hex": "6d6f636b2d747572746c652d736f75702d657863656c6c656e742d6e6f2d33",
+      "record_sha256": "7c503b08ba15928391d2c4d07af94b6419e82b91c256e2c1b9dc7d730fa528f2",
+      "label": "louisiana-creole/mock-turtle-soup-excellent-no-3"
+    },
+    {
+      "collection_hex": "6c6f75697369616e612d6372656f6c65",
+      "source_slug_hex": "706967656f6e2d73746577",
+      "record_sha256": "8644d68d34304378610b22b7528a8282f656093a7fa189ad6b2ab44dcc092ce7",
+      "label": "louisiana-creole/pigeon-stew"
+    },
+    {
+      "collection_hex": "6c6f75697369616e612d6372656f6c65",
+      "source_slug_hex": "746f2d6672792d74726970652d62726f776e",
+      "record_sha256": "b8313401a8ebc4934a0bf83b7e8a0a3b5b527a93d278c65aa315a0ed2255981a",
+      "label": "louisiana-creole/to-fry-tripe-brown"
+    },
+    {
+      "collection_hex": "6c6f75697369616e612d6372656f6c65",
+      "source_slug_hex": "746f2d7069636b6c652d637563756d626572732d706c61696e2d776974686f75742d737069636573",
+      "record_sha256": "be39ba331df825f189d2ab1fd3b485d52b29cc33b13137889c6f11fe58069f2a",
+      "label": "louisiana-creole/to-pickle-cucumbers-plain-without-spices"
+    },
+    {
+      "collection_hex": "6f74746f6d616e2d7475726b697368",
+      "source_slug_hex": "616a656d2d70696c617769",
+      "record_sha256": "d71d89f878c66b465c9e445f68cdda3c715d7b13ce23e5520535a06344b1b0f1",
+      "label": "ottoman-turkish/ajem-pilawi"
+    },
+    {
+      "collection_hex": "6f74746f6d616e2d7475726b697368",
+      "source_slug_hex": "617977612d7461746c757369",
+      "record_sha256": "132ab2fbb41e11dc73ad4323a56f0945d3a35a13d51293a80f88c8ccbc1f5bd1",
+      "label": "ottoman-turkish/aywa-tatlusi"
+    },
+    {
+      "collection_hex": "6f74746f6d616e2d7475726b697368",
+      "source_slug_hex": "626164656d2d67686172646269797965737369",
+      "record_sha256": "b877301cff8bf8d0340f10b0238805fcf4cca0c2170c405308b06e0c490554a0",
+      "label": "ottoman-turkish/badem-ghardbiyyessi"
+    },
+    {
+      "collection_hex": "6f74746f6d616e2d7475726b697368",
+      "source_slug_hex": "626164696e6a616e2d70616368617373692d32",
+      "record_sha256": "111a2711e5564fd2fdb4c59858f869586103e6fb1939d6cfe311f0245c3a9f2e",
+      "label": "ottoman-turkish/badinjan-pachassi-2"
+    },
+    {
+      "collection_hex": "6f74746f6d616e2d7475726b697368",
+      "source_slug_hex": "62656964696e67616e2d747572736875737375",
+      "record_sha256": "5019e2c56334d072c306529a4ca334f3e082c8415685f1e5b5ea994972ff644a",
+      "label": "ottoman-turkish/beidingan-turshussu"
+    },
+    {
+      "collection_hex": "6f74746f6d616e2d7475726b697368",
+      "source_slug_hex": "626864696e6a616e2d6b68796768616e61737369",
+      "record_sha256": "7a01691745328e57809b1569fdcbe0ba977c2f542d208ae6176ffbb824eac02e",
+      "label": "ottoman-turkish/bhdinjan-khyghanassi"
+    },
+    {
+      "collection_hex": "6f74746f6d616e2d7475726b697368",
+      "source_slug_hex": "63687572656b2d6b2d642d796966",
+      "record_sha256": "2da2deab73db748cc8acb5387f5bfdfb2b87a507b22399d16e100b14611490d7",
+      "label": "ottoman-turkish/churek-k-d-yif"
+    },
+    {
+      "collection_hex": "6f74746f6d616e2d7475726b697368",
+      "source_slug_hex": "6b617775726d616c692d626164696e6a616e",
+      "record_sha256": "b5dbf409ac6354d471ca310345c0579aed9b5dd97e50b0fc5006fe52e3a46b23",
+      "label": "ottoman-turkish/kawurmali-badinjan"
+    },
+    {
+      "collection_hex": "6f74746f6d616e2d7475726b697368",
+      "source_slug_hex": "6b656368656c6c692d6b68796768616e61",
+      "record_sha256": "0abaf31ca573404d73267f8506d5d6961e650ba51172c48978ff53315cf209c9",
+      "label": "ottoman-turkish/kechelli-khyghana"
+    },
+    {
+      "collection_hex": "6f74746f6d616e2d7475726b697368",
+      "source_slug_hex": "6b6566616c2d62616c696768692d70756c616b69737369",
+      "record_sha256": "b1b0fd99f748d9a5c28061977682cbb8f9fe5db3bad9459a8d04233aa804fe76",
+      "label": "ottoman-turkish/kefal-balighi-pulakissi"
+    },
+    {
+      "collection_hex": "6f74746f6d616e2d7475726b697368",
+      "source_slug_hex": "6b68756e6b7961722d70696c6176",
+      "record_sha256": "acd2c6b9e00c59804272c99c10d1fd81451399a1505218fb4512654484d4bd77",
+      "label": "ottoman-turkish/khunkyar-pilav"
+    },
+    {
+      "collection_hex": "6f74746f6d616e2d7475726b697368",
+      "source_slug_hex": "6b69796d616c692d6b68796768616e612d32",
+      "record_sha256": "8168453cfeab53d7d0a7a5b1a2c48141a7cf17e6423731a8d3e379b1e0283686",
+      "label": "ottoman-turkish/kiymali-khyghana-2"
+    },
+    {
+      "collection_hex": "6f74746f6d616e2d7475726b697368",
+      "source_slug_hex": "6d617964616e6f73736c752d6b68796768616e61",
+      "record_sha256": "a3c5f207312e72d7e1da6821dc4df8968619a013a1bf3c598507807cf22e558a",
+      "label": "ottoman-turkish/maydanosslu-khyghana"
+    },
+    {
+      "collection_hex": "6f74746f6d616e2d7475726b697368",
+      "source_slug_hex": "6d757a616b6b61",
+      "record_sha256": "faf4cb901f46d4e91698481fa4cf94360e29fd58064abcc90e487ef38b4da5a2",
+      "label": "ottoman-turkish/muzakka"
+    },
+    {
+      "collection_hex": "6f74746f6d616e2d7475726b697368",
+      "source_slug_hex": "7365742d62757265676869",
+      "record_sha256": "e62d5e9abfd47dd5f9f1943cc5705cfc7e41fef45dc15aa07ed37678f7c970c1",
+      "label": "ottoman-turkish/set-bureghi"
+    },
+    {
+      "collection_hex": "6f74746f6d616e2d7475726b697368",
+      "source_slug_hex": "79616c63696e6a692d6261686b2d64686f6c6d61737369",
+      "record_sha256": "80e2eaf6bee1dd978e6c097ac2a82802e2f1b4f513c1f40eddefcbf1ea3f9dbe",
+      "label": "ottoman-turkish/yalcinji-bahk-dholmassi"
+    },
+    {
+      "collection_hex": "766963746f7269616e2d6272697461696e",
+      "source_slug_hex": "6261726c65792d736f7570",
+      "record_sha256": "88fdec3bb8fa98858d8cc0e52c71b4675e99d0db64da8986185a7233c582f04d",
+      "label": "victorian-britain/barley-soup"
+    },
+    {
+      "collection_hex": "766963746f7269616e2d6272697461696e",
+      "source_slug_hex": "626565662d7069636b6c65",
+      "record_sha256": "cc7a31ff70583fc2eb08e1d2ef5dd4cb55f84c05c40d3a90d6832be658adefd2",
+      "label": "victorian-britain/beef-pickle"
+    },
+    {
+      "collection_hex": "766963746f7269616e2d6272697461696e",
+      "source_slug_hex": "63616c662d732d666565742d6a656c6c79",
+      "record_sha256": "a26ecacfb304651952fadbcac89f5fff3082940c7689b7df72724d8cc2a4044c",
+      "label": "victorian-britain/calf-s-feet-jelly"
+    },
+    {
+      "collection_hex": "766963746f7269616e2d6272697461696e",
+      "source_slug_hex": "636f642d612d6c612d62656368616d656c",
+      "record_sha256": "0c672fc89c663bfd54b55598b6958cc6f42e8122d903fbc3a5bcd4b770613899",
+      "label": "victorian-britain/cod-a-la-bechamel"
+    },
+    {
+      "collection_hex": "766963746f7269616e2d6272697461696e",
+      "source_slug_hex": "64656c68692d70756464696e67",
+      "record_sha256": "0e4ebf9fd7de7cb44ee676c3fdcb5898e76597e5bce895116c7e5f06fbaeb66a",
+      "label": "victorian-britain/delhi-pudding"
+    },
+    {
+      "collection_hex": "766963746f7269616e2d6272697461696e",
+      "source_slug_hex": "656d70726573732d70756464696e67",
+      "record_sha256": "ddfee3882a1f76c17f92321dc5b4736b18888fc8d2ef883c32306619671b0469",
+      "label": "victorian-britain/empress-pudding"
+    },
+    {
+      "collection_hex": "766963746f7269616e2d6272697461696e",
+      "source_slug_hex": "686f6e65792d63616b65",
+      "record_sha256": "4ad9d1e6e387650fcc766f77c258907f93261a9bfb665f58642507b78d4a221e",
+      "label": "victorian-britain/honey-cake"
+    },
+    {
+      "collection_hex": "766963746f7269616e2d6272697461696e",
+      "source_slug_hex": "6c61726465642d626565662d776974682d736f7272656c2d7361756365",
+      "record_sha256": "a2656ab83ed951c0d1e9200e6200a89b7fd1ca6e3be5f4b647e8883705edefbb",
+      "label": "victorian-britain/larded-beef-with-sorrel-sauce"
+    },
+    {
+      "collection_hex": "766963746f7269616e2d6272697461696e",
+      "source_slug_hex": "6c656d6f6e2d73617563652d666f722d73776565742d70756464696e6773",
+      "record_sha256": "d986af734224d57d6e81ad02d675edcc9e623789805af4b42fe6ba6e6075207b",
+      "label": "victorian-britain/lemon-sauce-for-sweet-puddings"
+    },
+    {
+      "collection_hex": "766963746f7269616e2d6272697461696e",
+      "source_slug_hex": "6d656c7465642d627574746572",
+      "record_sha256": "afd3a184f4271655af4ffe79883214f74881e03703d8e9e11a03db92b01957e2",
+      "label": "victorian-britain/melted-butter"
+    },
+    {
+      "collection_hex": "766963746f7269616e2d6272697461696e",
+      "source_slug_hex": "7069636b6c65642d62656574726f6f74",
+      "record_sha256": "0a2ee39db35e4c377d3592815deea160c3c75372e1014910324c0f3786c592da",
+      "label": "victorian-britain/pickled-beetroot"
+    },
+    {
+      "collection_hex": "766963746f7269616e2d6272697461696e",
+      "source_slug_hex": "706f747465642d626565662d69",
+      "record_sha256": "004456a2a12a909bc093d3f19e666a33a23b725efdabc08ee66593fa13ebc741",
+      "label": "victorian-britain/potted-beef-i"
+    },
+    {
+      "collection_hex": "766963746f7269616e2d6272697461696e",
+      "source_slug_hex": "73616c6d6f6e2d616e642d63617065722d73617563652d32",
+      "record_sha256": "964de182129025916d9c01a89f84ed041309520363ced1637ac40138da04dad1",
+      "label": "victorian-britain/salmon-and-caper-sauce-2"
+    },
+    {
+      "collection_hex": "766963746f7269616e2d6272697461696e",
+      "source_slug_hex": "73776565742d6d616361726f6e692d70756464696e67",
+      "record_sha256": "17b936eb1592fd2b3c48b12639f9f2085515ea1f5bb1c4670b4f5a2cc051bb15",
+      "label": "victorian-britain/sweet-macaroni-pudding"
+    },
+    {
+      "collection_hex": "766963746f7269616e2d6272697461696e",
+      "source_slug_hex": "746f2d636c61726966792d73797275702d666f722d6a656c6c696573",
+      "record_sha256": "7eb6e1c7c3ee1c6c6ad6870df04bc4b07d88af14c6a41de35fa68538b17c8f27",
+      "label": "victorian-britain/to-clarify-syrup-for-jellies"
+    },
+    {
+      "collection_hex": "766963746f7269616e2d6272697461696e",
+      "source_slug_hex": "746f2d6d616b652d736d616c6c2d73706f6e67652d63616b6573",
+      "record_sha256": "d93c0a530a21aff56a59485f98fe4a50e0506b486e65b1abc63e8336b19937ea",
+      "label": "victorian-britain/to-make-small-sponge-cakes"
+    },
+    {
+      "collection_hex": "79652d6f6c642d616d65726963616e",
+      "source_slug_hex": "616c6d6f6e642d63616b65",
+      "record_sha256": "af275e73b75db113edddb69b2b575788383e6bbb6de34f0dfe8d00233c7350c3",
+      "label": "ye-old-american/almond-cake"
+    },
+    {
+      "collection_hex": "79652d6f6c642d616d65726963616e",
+      "source_slug_hex": "616c6d6f6e642d63757374617264",
+      "record_sha256": "616c1dcf7d3ff35a029cd286870d844805bbeef56ab42741531b633ea8a44fdb",
+      "label": "ye-old-american/almond-custard"
+    },
+    {
+      "collection_hex": "79652d6f6c642d616d65726963616e",
+      "source_slug_hex": "626c61636b62657272792d77696e652d6e6f2d32",
+      "record_sha256": "7342447ca1a96355ea071d6817770d9fbf652ae7c99454dfd012ca41b92dff2b",
+      "label": "ye-old-american/blackberry-wine-no-2"
+    },
+    {
+      "collection_hex": "79652d6f6c642d616d65726963616e",
+      "source_slug_hex": "63696465722d63616b65",
+      "record_sha256": "7f3c117a301fef33e06b34d8383557cd2ce8100c0a42f233df19de8d5908e70d",
+      "label": "ye-old-american/cider-cake"
+    },
+    {
+      "collection_hex": "79652d6f6c642d616d65726963616e",
+      "source_slug_hex": "636c616d2d616e642d746f6d61746f2d626973717565",
+      "record_sha256": "1d1ac6774b8bafa9a42488e183a5f82a003dd5b3372748f248d863a1b8e42054",
+      "label": "ye-old-american/clam-and-tomato-bisque"
+    },
+    {
+      "collection_hex": "79652d6f6c642d616d65726963616e",
+      "source_slug_hex": "647265737365642d63656c657279",
+      "record_sha256": "f5ff129edd4cf391a41f433ffeccf07b92ebc1ce85b5e0fd1c65abbd0be01e10",
+      "label": "ye-old-american/dressed-celery"
+    },
+    {
+      "collection_hex": "79652d6f6c642d616d65726963616e",
+      "source_slug_hex": "66726965642d73616c736966792d6f722d6d6f636b2d6f797374657273",
+      "record_sha256": "3004a2e6e1721f43b142553dc69beea0bd3e7a1db09ce2fbaffa23f3c178246a",
+      "label": "ye-old-american/fried-salsify-or-mock-oysters"
+    },
+    {
+      "collection_hex": "79652d6f6c642d616d65726963616e",
+      "source_slug_hex": "67726168616d2d62697363756974732d776974682d7965617374",
+      "record_sha256": "2a9d3af2c572f73a52b0045845bf3c8bbf49dbb975d8e33bed1f8873598ab84e",
+      "label": "ye-old-american/graham-biscuits-with-yeast"
+    },
+    {
+      "collection_hex": "79652d6f6c642d616d65726963616e",
+      "source_slug_hex": "677265656e2d706561732d33",
+      "record_sha256": "23864734779a43de7f7638102a574b723603fbb4b06024652d87e6ecc3f0292d",
+      "label": "ye-old-american/green-peas-3"
+    },
+    {
+      "collection_hex": "79652d6f6c642d616d65726963616e",
+      "source_slug_hex": "6f696c2d6d616e676f73",
+      "record_sha256": "99fd5a4e5d1880db3735f7050f5a47f3edf00a652a6d7e4bd4073dacd9b73114",
+      "label": "ye-old-american/oil-mangos"
+    },
+    {
+      "collection_hex": "79652d6f6c642d616d65726963616e",
+      "source_slug_hex": "6f72616e67652d70656b6f652d6963652d637265616d",
+      "record_sha256": "74b2af66dc0831310627a6b61dbbcda54202a84c20ec1f67d4de7ff9e5fd34f7",
+      "label": "ye-old-american/orange-pekoe-ice-cream"
+    },
+    {
+      "collection_hex": "79652d6f6c642d616d65726963616e",
+      "source_slug_hex": "706f7461746f65732d7761726d65642d6f7665722d616c6961732d61752d6d612d7472652d642d682d74656c",
+      "record_sha256": "1fba9358a8f88bb251e5e07289e324c27205d6cd99cb73dd71de40253b8bef6e",
+      "label": "ye-old-american/potatoes-warmed-over-alias-au-ma-tre-d-h-tel"
+    },
+    {
+      "collection_hex": "79652d6f6c642d616d65726963616e",
+      "source_slug_hex": "717565656e2d63616b65",
+      "record_sha256": "b1e67531a1af05d8363d7296f24739ea51d4e813fb5e296b596f9b4ee31fe23a",
+      "label": "ye-old-american/queen-cake"
+    },
+    {
+      "collection_hex": "79652d6f6c642d616d65726963616e",
+      "source_slug_hex": "736f66742d626f696c65642d65676773",
+      "record_sha256": "076966cba39234b64118da1e0ba24ae419932eb164332de00c8153dc76c659e5",
+      "label": "ye-old-american/soft-boiled-eggs"
+    },
+    {
+      "collection_hex": "79652d6f6c642d616d65726963616e",
+      "source_slug_hex": "746572726170696e2d32",
+      "record_sha256": "83a35dfa6aa0c2acea8e561804835a074f22c40a6a2cf0b92f4965872947c411",
+      "label": "ye-old-american/terrapin-2"
+    },
+    {
+      "collection_hex": "79652d6f6c642d616d65726963616e",
+      "source_slug_hex": "77696e652d77686579",
+      "record_sha256": "9799273c41c94236b119713d3a31d917ccb2e3a440bb3e60b59f52e6a2b3188f",
+      "label": "ye-old-american/wine-whey"
+    }
+  ],
+  "approval_note": "Рішення власника MacFood (DEC-03), повідомлення в сесії 2026-12-23; рядок заповнив Claude за прямою вказівкою власника."
+}

@@ -1,6 +1,13 @@
 @php
     $pageTitle = trim($__env->yieldContent('title'));
     $fullTitle = $pageTitle !== '' ? $pageTitle.' | '.config('app.name') : config('app.name').' — Simple recipes from around the world';
+    // Search results show about 65 characters: a long page title (a shared
+    // recipe title with its book) drops the brand, then is cut at a word.
+    // The book name inside the brackets is shortened first, so the year and
+    // "no. N" that tell shared titles apart stay at the end.
+    if (mb_strlen($fullTitle) > 65) {
+        $fullTitle = \App\Support\Seo\TitleFit::fit($pageTitle, 65);
+    }
     $description = trim($__env->yieldContent('description')) ?: 'MacFood is a free recipe collection with clear ingredients and step-by-step instructions from cuisines around the world.';
     $canonical = trim($__env->yieldContent('canonical')) ?: url()->current();
     $robots = trim($__env->yieldContent('robots')) ?: 'index,follow';

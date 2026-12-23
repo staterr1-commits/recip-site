@@ -125,13 +125,13 @@ return [
          * is pinned — EVERY archive record is refused by the publication gate
          * ("demo_blocklist_unavailable"), in PHP and in SQL.
          *
-         * No approved list exists yet, so sha256 is null: archive records can
-         * not be shown or granted until the owner approves the list and pins
-         * its hash in this file. Nothing in the environment can change this.
+         * The owner approved the list on 2026-12-23 (owner:apply-decisions
+         * wrote the file and pinned its hash here). Nothing in the environment
+         * can change this; a changed list needs a new owner decision.
          */
         'demo_blocklist' => [
             'path' => database_path('data/publication_blocklist.json'),
-            'sha256' => null,
+            'sha256' => '630d603e2224f26f9b5d65e7b72e1aad06339644f919c6413b9c8130d4c3cfad',
             'expected_entries' => 196,
         ],
     ],

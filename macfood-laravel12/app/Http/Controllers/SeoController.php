@@ -60,7 +60,6 @@ class SeoController extends Controller
             ['loc' => route('categories.index'), 'priority' => '0.8'],
             ['loc' => route('cuisines.index'), 'priority' => '0.8'],
             ['loc' => route('about'), 'priority' => '0.3'],
-            ['loc' => route('contact'), 'priority' => '0.3'],
             ['loc' => route('privacy'), 'priority' => '0.2'],
             ['loc' => route('terms'), 'priority' => '0.2'],
         ]);

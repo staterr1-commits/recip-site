@@ -309,10 +309,16 @@ final class RegistryBuilder
         }
         $matches = $index->bestMatches((float) $nd['variant']);
 
-        // Titles shared across sources.
+        // Titles shared across sources. A Gutenberg candidate never gets a
+        // page of its own when it was imported into the catalog (the catalog
+        // record is the same recipe) or refused (rejected or a duplicate in
+        // R4): such candidates are not counted.
         $titles = [];
         foreach ($rows as $r) {
-            if ($r['title'] !== '') {
+            $imported = array_filter((array) $r['base_reasons'], fn ($x) => str_starts_with((string) $x, 'imported_into_catalog:')) !== [];
+            $neverAPage = $r['type'] === 'gutenberg_candidate'
+                && ($imported || in_array($r['base'], [E::REJECTED, E::DUPLICATE], true));
+            if ($r['title'] !== '' && ! $neverAPage) {
                 $titles[$r['title']] = ($titles[$r['title']] ?? 0) + 1;
             }
         }

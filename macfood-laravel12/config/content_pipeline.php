@@ -18,6 +18,50 @@ return [
     // Never run against these database names (the working database).
     'forbidden_databases' => ['macfood'],
 
+    /*
+     * Public wave (content:wave). Selects records only; publishing is a
+     * person's decision (owner decision files + publication:apply-wave).
+     * Quality grade B (score 70–84) is allowed since 2026-12-23 (owner).
+     */
+    // Short book names for title suffixes (content:title-suffixes); others
+    // are shortened automatically (TitleSuffixer::shortTitle).
+    'titles' => [
+        'short_names' => [
+            'An Easy and Economical Book of Jewish Cookery' => 'Jewish Cookery',
+            'The Virginia Housewife; Or, Methodical Cook' => 'The Virginia Housewife',
+            'The Book of Household Management' => 'Household Management',
+        ],
+    ],
+
+    /*
+     * Review sheet triage (content:review-sheet --triage): flags that mark a
+     * format or metadata nuance, not a defect of the text. A record whose
+     * every flag is in this list may be approved by the owner's rule
+     * (2026-12-23); any other flag (incomplete, no_method, ocr_*, very_long,
+     * short, unsafe_historic_practice, similar_review, markers) waits for a person.
+     */
+    /*
+     * content:rewrite-folk: new neutral methods from free facts only (dish +
+     * ingredients) for folk recipes and translations of unknown origin. A
+     * method whose word 5-grams occur in the source text above
+     * max_containment, or that shares a run of more than max_common_run
+     * consecutive words with it, is refused.
+     */
+    'folk_rewrite' => [
+        'max_containment' => 0.05,
+        'max_common_run' => 7,
+        'model' => ['model' => env('CONTENT_FOLK_REWRITE_MODEL', 'claude-opus-5-6'), 'effort' => 'low', 'max_tokens' => 1500],
+    ],
+
+    'review' => [
+        'minor_flags' => ['r4_review', 'ingredients_from_prose', 'depends_on_other_recipe'],
+    ],
+
+    'wave' => [
+        'min_quality_grade' => 'B',
+        'rights_groups' => [1, 4],
+    ],
+
     // Most records one run may take.
     'max_items' => 50000,
 
@@ -28,7 +72,9 @@ return [
      * without any edition yet (approved, draft or rejected).
      */
     'source' => [
-        'rights_groups' => [1],
+        // 1: open-recipe-archive category A; 4: Project Gutenberg books whose
+        // authors died by 1927 (imported by content:gutenberg-import).
+        'rights_groups' => [1, 4],
         'min_ingredients' => 2,
         'min_steps' => 1,
         'max_chars' => 12000,

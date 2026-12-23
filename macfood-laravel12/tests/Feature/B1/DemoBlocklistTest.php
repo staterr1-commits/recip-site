@@ -99,18 +99,28 @@ class DemoBlocklistTest extends TestCase
         $this->assertSame(2, DemoBlocklist::count());
     }
 
-    /** No approved list in production: every archive record is refused, regular recipes are not affected. */
+    /**
+     * Production pins the list the owner approved on 2026-12-23 (196 entries,
+     * approval recorded in the file). Without a pinned hash every archive
+     * record is refused; regular recipes are not affected.
+     */
     public function test_production_configuration_refuses_every_archive_record(): void
     {
         $production = (require config_path('macfood.php'))['publication']['demo_blocklist'];
-        $this->assertNull($production['sha256'], 'No demo list is approved: the hash must stay unpinned until the owner decides.');
         $this->assertSame(196, $production['expected_entries']);
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', (string) $production['sha256']);
+        $this->assertSame($production['sha256'], hash_file('sha256', $production['path']), 'The pinned hash is the hash of the approved file.');
+        $file = json_decode((string) file_get_contents($production['path']), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertCount(196, $file['entries']);
+        $this->assertNotEmpty($file['approved_by']);
+        $this->assertSame('2026-12-23', $file['approved_at']);
 
         $id = $this->insertArchive(['source_slug' => 'ordinary-pudding']);
         $this->makeVisible(PublicationPermission::TYPE_ARCHIVE_RECIPE, $id);
         $this->assertSame([$id], $this->visibleIds('web_page'));
 
-        config()->set('macfood.publication.demo_blocklist', $production);
+        // The same file with no pinned hash: fail-closed.
+        config()->set('macfood.publication.demo_blocklist', ['sha256' => null] + $production);
         $this->assertFalse(DemoBlocklist::isAvailable());
         $this->assertSame(['demo_blocklist_unavailable'], app(PublicationGate::class)->evaluate(ArchiveRecipe::findOrFail($id))->reasons);
         foreach (PublicationPermission::SCOPES as $scope) {

@@ -47,9 +47,19 @@ class FullCycleAndWaveTest extends TestCase
         'directions' => '["Beat well five eggs.","Add six ounces of flour.","Flavour with beaten almonds, and add, if liked, thin slices of citron.","Bake in a mould in a moderate oven for one hour."]',
     ];
 
+    /** A one-key demonstration list (DEC-02), pinned as the wave requires. */
+    private function pinDemoKeys(string $collection = 'nowhere', string $slug = 'no-demo'): void
+    {
+        $csv = tempnam(sys_get_temp_dir(), 'mf-demo-');
+        $this->beforeApplicationDestroyed(fn () => @unlink($csv));
+        file_put_contents($csv, "n,key,collection,source_slug,record_sha256_in_import\n1,{$collection}/{$slug},{$collection},{$slug},\n");
+        config(['content_pipeline.engine.demo_keys' => ['path' => $csv, 'sha256' => hash_file('sha256', $csv), 'expected' => 1]]);
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
+        $this->pinDemoKeys();
         Storage::fake('local');
     }
 
@@ -153,6 +163,26 @@ class FullCycleAndWaveTest extends TestCase
             $this->assertTrue(WaveSelector::isHumanDecision($reason), $reason);
         }
         $this->assertSame(0, ArchiveRecipe::query()->visibleOnSite(PublicationPermission::SCOPE_WEB_PAGE)->count(), 'selection decides nothing');
+    }
+
+    public function test_the_wave_refuses_demonstration_records_even_when_the_registry_did_not_label_them(): void
+    {
+        $good = $this->rec('good', 'Almond Cake');
+        $this->registry();   // built without the key list: nothing labelled DEC-02
+        $this->pipeline()->run(10, true, 'mock');
+        $this->registry();
+        $this->cycle();
+        $collection = (string) DB::table('archive_recipes')->where('id', $good)->value('collection');
+
+        $this->pinDemoKeys($collection, 'good');
+        $sel = (new WaveSelector(app(PublicationGate::class)))->select(10);
+        $this->assertSame([], $sel['items']);
+        $this->assertSame(1, $sel['refused']['demo_record:DEC-02'] ?? 0);
+
+        config(['content_pipeline.engine.demo_keys.path' => null]);
+        $sel = (new WaveSelector(app(PublicationGate::class)))->select(10);
+        $this->assertSame([], $sel['items'], 'fail closed without the key list');
+        $this->assertSame(['demo_keys_unavailable: file not configured or not readable' => 1], $sel['refused']);
     }
 
     public function test_publishing_a_wave_needs_rights_cleared_by_a_person_and_goes_through_the_gate(): void

@@ -9,9 +9,11 @@ use Throwable;
 class IntegrityCheck extends Command
 {
     protected $signature = 'integrity:check
-        {type : archive | legacy}
-        {path : The audited source file, opened read-only (archive zip or legacy .sql dump)}
+        {type : archive | legacy | gutenberg}
+        {path : The audited source, opened read-only (archive zip, legacy .sql dump, or the directory of frozen Gutenberg book files)}
         {--sha256= : Expected SHA-256 of the legacy dump (required for legacy; the archive hash is pinned in config/archive_pilot.php)}
+        {--manifest= : gutenberg: MANIFEST.json of the frozen books}
+        {--decisions= : gutenberg: decisions.jsonl (R4)}
         {--write : Record the result (integrity_status ok | failed); without it nothing is written}';
 
     protected $description = 'Compare every record with its audited source and (with --write) record integrity ok or failed';
@@ -26,6 +28,7 @@ class IntegrityCheck extends Command
             $report = match ($type) {
                 'archive' => $checker->checkArchive($path, $write),
                 'legacy' => $checker->checkLegacy($path, trim((string) $this->option('sha256')), $write),
+                'gutenberg' => $checker->checkGutenberg($path, (string) $this->option('manifest'), (string) $this->option('decisions'), $write),
                 default => null,
             };
         } catch (Throwable $e) {
@@ -34,7 +37,7 @@ class IntegrityCheck extends Command
             return self::FAILURE;
         }
         if ($report === null) {
-            $this->error('type must be archive or legacy');
+            $this->error('type must be archive, legacy or gutenberg');
 
             return self::FAILURE;
         }

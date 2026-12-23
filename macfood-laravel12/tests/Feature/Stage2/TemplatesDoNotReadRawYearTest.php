@@ -39,6 +39,13 @@ class TemplatesDoNotReadRawYearTest extends TestCase
         'Content/Pipeline/BriefBuilder.php',               // E8: lists raw author/year as facts the AI must NOT write (never displays)
         'Content/Pipeline/Checks/FactCheck.php',           // E8: records provenance fields in the run log (never displays)
         'Content/Registry/SourceFields.php',               // E8.2: the registry's only reader of source claims (never displays)
+        'Support/Gutenberg/GutenbergRecord.php',          // Gutenberg import and its integrity check (never displays)
+        'Console/Commands/GutenbergImportCommand.php',    // import report (never displays)
+        'Content/Titles/TitleSuffixer.php',               // book name for shared titles; the year is shown only via AttributionPresenter
+        'Support/Owner/DecisionFiles.php',                // owner decision files (facts for the owner, never displayed)
+        'Console/Commands/OwnerApplyDecisionsCommand.php', // applies the owner's signed file (writes, never displays)
+        'Console/Commands/ContentReviewSheetCommand.php', // editor review sheet (admin only, never public)
+        'Console/Commands/ContentRewriteFolkCommand.php', // rewrite sample for review (JSONL file, never displays)
         'Support/Catalog/ArchiveClaims.php',              // admin-only, labelled "archive claim, unverified"; public pages never use it
     ];
 

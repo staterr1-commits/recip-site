@@ -34,6 +34,7 @@ class BibliographicSource extends Model
         'edition_statement', 'edition_year', 'first_published_year_stated', 'language',
         'digital_copy_provider', 'digital_copy_identifier', 'digital_copy_url', 'digitised_on',
         'transcription_layer', 'bibliographic_checked_at', 'legacy_values', 'edition_year_status',
+        'component_profile', 'component_profile_decided_by', 'component_profile_decided_at',
     ];
 
     protected $attributes = [

@@ -3,12 +3,14 @@
 namespace App\Content\Registry\Sources;
 
 use App\Content\Registry\SourceItem;
+use App\Models\ArchiveRecipe;
 use App\Models\ContentRegistryEntry as E;
 
 /**
  * Recipe candidates parsed (R3) and judged (R4) from 52 frozen Project
- * Gutenberg books. Read from files only; not imported into the catalogue
- * (R6 and decision D-1 are open). The R4 verdict sets the base status;
+ * Gutenberg books. Read from files only. Candidates imported into the
+ * catalogue (content:gutenberg-import) are registered as archive records
+ * and marked here as duplicates of them, so nothing is counted twice. The R4 verdict sets the base status;
  * every candidate keeps its exact source span and SHA-256.
  */
 final class GutenbergCandidateSource implements Source
@@ -91,15 +93,33 @@ final class GutenbergCandidateSource implements Source
         return $this->books[$pg] ?? [];
     }
 
+    /** @var array<string, int>|null candidate key => archive_recipes.id of the imported record */
+    private ?array $imported = null;
+
+    private function importedId(string $key): ?int
+    {
+        $this->imported ??= ArchiveRecipe::query()->where('origin_type', ArchiveRecipe::ORIGIN_GUTENBERG)
+            ->whereNotNull('source_locator')->pluck('id', 'source_locator')->map(fn ($id) => (int) $id)->all();
+
+        return $this->imported[$key] ?? null;
+    }
+
     private function make(array $row): SourceItem
     {
         $pg = (string) $row['pg_id'];
         $book = $this->book($pg);
+        // Imported into the catalog (content:gutenberg-import): the catalog
+        // record is registered by ArchiveSource; this candidate is not counted twice.
+        $importedAs = $this->importedId((string) $row['key']);
         $ingredients = array_values(array_filter(array_map('trim', array_merge((array) $row['ingredients'], (array) ($row['ingredients_from_prose'] ?? [])))));
         $steps = array_values(array_filter(array_map('trim', (array) $row['directions'])));
 
         $reasons = [];
-        switch ($row['status']) {
+        switch ($importedAs !== null ? 'imported' : $row['status']) {
+            case 'imported':
+                $status = E::DUPLICATE;
+                $reasons = ['imported_into_catalog:archive_recipe:'.$importedAs];
+                break;
             case 'reject':
                 $status = E::REJECTED;
                 $reasons = array_map(fn ($r) => 'r4:'.$r, (array) $row['reject_reasons']);

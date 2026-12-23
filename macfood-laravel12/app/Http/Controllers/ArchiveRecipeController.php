@@ -7,8 +7,10 @@ use App\Models\CatalogTheme;
 use App\Models\PublicationPermission;
 use App\Support\Catalog\CatalogDirectory;
 use App\Support\Catalog\CatalogFilters;
+use App\Support\Catalog\GateCache;
 use App\Support\Publication\PublicationGate;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\View\View;
 
 class ArchiveRecipeController extends Controller
@@ -89,15 +91,28 @@ class ArchiveRecipeController extends Controller
         $filters = CatalogFilters::fromRequest($request, admin: false);
         $base = fn () => ArchiveRecipe::query()->visibleOnSite(PublicationPermission::SCOPE_LISTING);
 
-        $recipes = $filters->apply($base()->select(array_map(fn ($c) => 'archive_recipes.'.$c,
-            ArchiveRecipe::LISTING_COLUMNS)))
-            ->with('bibliographicSource')
-            ->paginate(config('macfood.per_page'))
-            ->withQueryString();
+        // The total and the facet counts are the same for every visitor: they
+        // are cached under a fingerprint of the gate's tables (GateCache).
+        $query = $filters->apply($base()->select(array_map(fn ($c) => 'archive_recipes.'.$c,
+            ArchiveRecipe::LISTING_COLUMNS)));
+        $total = GateCache::remember('browse-total', [$request->except('page')], fn () => (clone $query)->toBase()->getCountForPagination());
+        // Only the ids of a page are cached; the rows are read again through
+        // the full gate, so a shown record is always checked on this request.
+        $perPage = (int) config('macfood.per_page');
+        $page = max(1, (int) LengthAwarePaginator::resolveCurrentPage());
+        $ids = GateCache::remember('browse-page', [$request->except('page'), $page, $perPage],
+            fn () => (clone $query)->forPage($page, $perPage)->pluck('archive_recipes.id')->all());
+        $rows = $ids === [] ? collect() : $base()->whereIn('archive_recipes.id', $ids)
+            ->select(array_map(fn ($c) => 'archive_recipes.'.$c, ArchiveRecipe::LISTING_COLUMNS))
+            ->with('bibliographicSource')->get()->sortBy(fn ($r) => array_search($r->id, $ids, true))->values();
+        $recipes = (new LengthAwarePaginator($rows, $total, $perPage, $page, [
+            'path' => LengthAwarePaginator::resolveCurrentPath(),
+            'pageName' => 'page',
+        ]))->withQueryString();
 
-        $facet = fn (string $column) => $base()->selectRaw("archive_recipes.{$column} as v, count(*) as n")
+        $facet = fn (string $column) => GateCache::remember('browse-facet', [$column], fn () => $base()->selectRaw("archive_recipes.{$column} as v, count(*) as n")
             ->groupBy("archive_recipes.{$column}")->toBase()->get()
-            ->filter(fn ($r) => $r->v !== null)->mapWithKeys(fn ($r) => [(string) $r->v => (int) $r->n])->sortKeys()->all();
+            ->filter(fn ($r) => $r->v !== null)->mapWithKeys(fn ($r) => [(string) $r->v => (int) $r->n])->sortKeys()->all());
 
         return view('archive.browse', [
             'recipes' => $recipes,
@@ -188,11 +203,17 @@ class ArchiveRecipeController extends Controller
 
         // Related recipes: same reviewed bibliographic source first, then the
         // same cuisine. Gate applies.
+        // Candidates come first from cheap indexed lookups (same book, then
+        // same cuisine, published only); the full gate then runs on these few
+        // ids instead of on every record of the cuisine.
         $sourceId = (int) $recipe->bibliographic_source_id;
+        $pick = fn ($q, int $n) => $q->where('status', 'published')->where('id', '<>', $recipe->id)->orderBy('title')->limit($n)->pluck('id')->all();
+        $candidates = $sourceId > 0 ? $pick(ArchiveRecipe::query()->where('bibliographic_source_id', $sourceId), 48) : [];
+        if (count($candidates) < 48 && $recipe->culture) {
+            $candidates = array_merge($candidates, $pick(ArchiveRecipe::query()->where('culture', $recipe->culture), 48 - count($candidates)));
+        }
         $related = ArchiveRecipe::query()->visibleOnSite(PublicationPermission::SCOPE_LISTING)
-            ->where('archive_recipes.id', '<>', $recipe->id)
-            ->where(fn ($q) => $q->where('archive_recipes.bibliographic_source_id', $sourceId)
-                ->orWhere('archive_recipes.culture', $recipe->culture))
+            ->whereIn('archive_recipes.id', $candidates === [] ? [0] : $candidates)
             ->orderByRaw('case when archive_recipes.bibliographic_source_id = ? then 0 else 1 end', [$sourceId])
             ->orderBy('archive_recipes.title')
             ->with('bibliographicSource')

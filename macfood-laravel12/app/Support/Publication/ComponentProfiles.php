@@ -3,6 +3,8 @@
 namespace App\Support\Publication;
 
 use App\Models\RightsComponent;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 /**
@@ -65,6 +67,23 @@ final class ComponentProfiles
                 throw new InvalidArgumentException("Unknown component profile for source \"{$slug}\" in macfood.publication.source_profiles.");
             }
             $out[$slug] = $profile;
+        }
+
+        // Profiles a person assigned with an owner decision file
+        // (owner:apply-decisions): stored on the source with who and when.
+        // The configuration wins for a slug it names; an unknown profile or
+        // a row without a decider is ignored (fail-closed: no profile).
+        try {
+            $rows = DB::table('bibliographic_sources')->whereNotNull('component_profile')
+                ->whereNotNull('component_profile_decided_by')->whereNotNull('component_profile_decided_at')
+                ->pluck('component_profile', 'slug');
+        } catch (QueryException) {
+            $rows = [];
+        }
+        foreach ($rows as $slug => $profile) {
+            if (! isset($out[$slug]) && isset($profiles[$profile]) && preg_match(self::SLUG_PATTERN, (string) $slug)) {
+                $out[(string) $slug] = $profile;
+            }
         }
 
         return $out;
