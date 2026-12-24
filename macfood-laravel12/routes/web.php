@@ -3,32 +3,43 @@
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CatalogController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\GoogleAuthController;
 use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\MessageController;
+use App\Http\Controllers\Admin\SeoController as AdminSeoController;
 use App\Http\Controllers\Admin\ThemeController;
 use App\Http\Controllers\ArchiveRecipeController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CuisineController;
+use App\Http\Controllers\HealthController;
 use App\Http\Controllers\RecipeController;
 use App\Http\Controllers\SearchSuggestController;
 use App\Http\Controllers\SeoController;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 Route::get('/', [RecipeController::class, 'home'])->name('home');
-Route::get('/search', [RecipeController::class, 'search'])->name('search');
+Route::get('/search', [RecipeController::class, 'search'])->middleware('throttle:search')->name('search');
 Route::get('/search/suggest', SearchSuggestController::class)->middleware('throttle:60,1')->name('search.suggest');
 Route::get('/recipes/{recipe:slug}', [RecipeController::class, 'show'])->name('recipes.show');
 Route::get('/historical-recipes', [ArchiveRecipeController::class, 'index'])->name('archive-recipes.index');
-Route::get('/historical-recipes/browse', [ArchiveRecipeController::class, 'browse'])->name('archive-recipes.browse');
+Route::get('/historical-recipes/browse', [ArchiveRecipeController::class, 'browse'])->middleware('throttle:listing')->name('archive-recipes.browse');
 Route::get('/historical-recipes/cuisines', [ArchiveRecipeController::class, 'cuisines'])->name('archive-recipes.cuisines');
 Route::get('/historical-recipes/cuisine/{culture}', [ArchiveRecipeController::class, 'cuisine'])
     ->where('culture', '[a-z0-9-]+')
+    ->middleware('throttle:listing')
     ->name('archive-recipes.cuisine');
 Route::get('/historical-recipes/themes/{theme:slug}', [ArchiveRecipeController::class, 'theme'])
     ->where('theme', '[a-z0-9-]+')
     ->name('themes.show');
 Route::get('/historical-recipes/{collection}', [ArchiveRecipeController::class, 'collection'])
     ->where('collection', '[a-z0-9-]+')
+    ->middleware('throttle:listing')
     ->name('archive-recipes.collection');
 Route::get('/historical-recipes/{collection}/{slug}', [ArchiveRecipeController::class, 'show'])
     ->where(['collection' => '[a-z0-9-]+', 'slug' => '[a-z0-9-]+'])
@@ -52,14 +63,30 @@ Route::get('/sitemap-recipes-{page}.xml', [SeoController::class, 'recipes'])->wh
 Route::get('/sitemap-archive-{page}.xml', [SeoController::class, 'archiveRecipes'])->whereNumber('page')->name('sitemap.archive');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 
+// Readiness check for monitoring: the database answers (503 when it does
+// not). No session, cookies or rate limiter (the limiter's cache lives in the
+// database that is being checked); nginx lets only this host reach it. /up (Laravel)
+// only shows that PHP runs.
+Route::get('/health', HealthController::class)
+    ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, ValidateCsrfToken::class, AddQueuedCookiesToResponse::class, EncryptCookies::class])
+    ->name('health');
+
 // Internal admin area (noindex, admins only). Nothing here publishes.
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AuthController::class, 'show'])->middleware('guest')->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware(['guest', 'throttle:5,1'])->name('login.attempt');
     Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+    Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->middleware(['guest', 'throttle:10,1'])->name('google');
+    Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->middleware(['guest', 'throttle:10,1'])->name('google.callback');
 
     Route::middleware('admin')->group(function () {
         Route::get('/', DashboardController::class)->name('dashboard');
+        Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
+        Route::get('/messages/{message}', [MessageController::class, 'show'])->whereNumber('message')->name('messages.show');
+        Route::post('/messages/{message}/resend', [MessageController::class, 'resend'])->whereNumber('message')->middleware('throttle:10,1')->name('messages.resend');
+        Route::get('/seo', [AdminSeoController::class, 'index'])->name('seo.index');
+        Route::get('/seo/findings', [AdminSeoController::class, 'issues'])->name('seo.issues');
+        Route::post('/seo/recommendations/{recommendation}', [AdminSeoController::class, 'transition'])->whereNumber('recommendation')->middleware('throttle:30,1')->name('seo.recommendations.transition');
         Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog.index');
         Route::get('/catalog/{recipe}', [CatalogController::class, 'show'])->whereNumber('recipe')->name('catalog.show');
         Route::get('/catalog/{recipe}/preview', [CatalogController::class, 'preview'])->whereNumber('recipe')->name('catalog.preview');

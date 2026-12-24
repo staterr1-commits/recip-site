@@ -31,7 +31,14 @@ class SeoAuditIssue extends Model
 
     public const GROUP_DUPLICATES = 'duplicates';
 
-    public const GROUPS = [self::GROUP_INDEXING, self::GROUP_ROBOTS_SITEMAP, self::GROUP_META, self::GROUP_STRUCTURED_DATA, self::GROUP_DUPLICATES];
+    public const GROUP_HEADINGS = 'headings';
+
+    public const GROUP_LINKS = 'internal_links';
+
+    public const GROUP_CONTENT = 'content';
+
+    public const GROUPS = [self::GROUP_INDEXING, self::GROUP_ROBOTS_SITEMAP, self::GROUP_META, self::GROUP_STRUCTURED_DATA, self::GROUP_DUPLICATES,
+        self::GROUP_HEADINGS, self::GROUP_LINKS, self::GROUP_CONTENT];
 
     public const UPDATED_AT = null;
 

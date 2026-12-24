@@ -79,7 +79,13 @@ class ImportLegacyRecipes extends Command
             return null;
         }
 
-        return $cache[$name] ??= $model::firstOrCreate(['name' => $name], ['slug' => Str::slug($name)])->id;
+        // A legacy country name becomes the cuisine adjective; the slug stays as before.
+        $slug = Str::slug($name);
+        if ($model === Cuisine::class) {
+            $name = Cuisine::normalName($name);
+        }
+
+        return $cache[$name] ??= $model::firstOrCreate(['name' => $name], ['slug' => $slug])->id;
     }
 
     private function uniqueSlug(string $title, int $legacyId): string

@@ -1,0 +1,12 @@
+[Unit]
+OnFailure=macfood-failure-alert@%n.service
+Description=MacFood database backup (rotation, SHA-256, off-site copy)
+After=mariadb.service
+
+[Service]
+Type=oneshot
+User=macfood-backup
+Environment=MYSQL_DEFAULTS_FILE=/etc/macfood/backup.my.cnf
+ExecStart=/opt/macfood/deploy/scripts/backup_db.sh
+Nice=10
+IOSchedulingClass=idle

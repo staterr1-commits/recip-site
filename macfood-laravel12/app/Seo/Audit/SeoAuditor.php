@@ -6,8 +6,11 @@ use App\Models\PublicationPermission;
 use App\Models\SeoAuditIssue;
 use App\Models\SeoAuditRun;
 use App\Seo\Audit\Checks\Check;
+use App\Seo\Audit\Checks\ContentQualityCheck;
 use App\Seo\Audit\Checks\DuplicateContentCheck;
+use App\Seo\Audit\Checks\HeadingsCheck;
 use App\Seo\Audit\Checks\IndexingCheck;
+use App\Seo\Audit\Checks\InternalLinksCheck;
 use App\Seo\Audit\Checks\MetaTagsCheck;
 use App\Seo\Audit\Checks\RobotsSitemapCheck;
 use App\Seo\Audit\Checks\StructuredDataCheck;
@@ -40,7 +43,8 @@ final class SeoAuditor
      */
     public function checks(): array
     {
-        return [new IndexingCheck, new RobotsSitemapCheck, new MetaTagsCheck, new StructuredDataCheck, new DuplicateContentCheck];
+        return [new IndexingCheck, new RobotsSitemapCheck, new MetaTagsCheck, new StructuredDataCheck, new DuplicateContentCheck,
+            new HeadingsCheck, new InternalLinksCheck, new ContentQualityCheck];
     }
 
     /**

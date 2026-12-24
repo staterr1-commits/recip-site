@@ -70,12 +70,15 @@
             </div>
             @if ($result->terms->isEmpty())
                 <p class="mf-alert">Please search for a word of at least {{ \App\Support\Search\SearchTerms::MIN_WORD_LENGTH }} letters. Very short words, numbers and words such as “the” or “with” are not searched.</p>
-            @elseif ($result->usedPrefix)
+            @elseif ($result->usedPrefix && $recipes->total() > 0)
                 <p class="mf-alert">No exact matches, so these results include words that start with what you typed.</p>
             @endif
 
             <div style="margin-top:16px">
-                @if ($recipes->isEmpty())
+                @if ($recipes->isEmpty() && $recipes->total() > 0)
+                    {{-- A page number past the last page (an old or edited link). --}}
+                    <div class="mf-empty"><b>This page is past the last page of results.</b><a href="{{ $recipes->url(1) }}">Go to the first page of results</a></div>
+                @elseif ($recipes->isEmpty())
                     <div class="mf-empty"><b>No recipes found.</b>Try another word, or fewer filters.</div>
                 @else
                     <ul class="mf-grid">

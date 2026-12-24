@@ -110,6 +110,13 @@ class DraftVisibilityTest extends TestCase
         $this->get('/?category=desserts')->assertOk()->assertSee('0 recipes');
     }
 
+    public function test_search_past_the_last_page_and_without_results_says_so_plainly(): void
+    {
+        $this->get('/search?q=Barley&page=50')->assertOk()->assertSee('1 result', false)
+            ->assertSee('This page is past the last page of results.')->assertDontSee('No recipes found.');
+        $this->get('/search?q=Zzzqxy')->assertOk()->assertSee('No recipes found.')->assertDontSee('No exact matches');
+    }
+
     public function test_search_finds_published_recipes_but_never_drafts(): void
     {
         $this->get('/search?q=Barley')->assertOk()->assertSee('Barley Soup')->assertSee('1 result', false);

@@ -2,8 +2,10 @@
 
 namespace App\Seo\Audit\Checks;
 
+use App\Models\ArchiveRecipe;
 use App\Models\SeoAuditIssue as I;
 use App\Seo\Audit\AuditContext;
+use App\Seo\Content\RecipeMarkupQuality;
 use JsonException;
 
 /**
@@ -23,6 +25,7 @@ final class StructuredDataCheck implements Check
     {
         $g = $this->group();
         $recipePages = $withoutBreadcrumbs = $schemas = 0;
+        $missing = [];
 
         foreach ($context->okPages() as $page) {
             if (! $page->html->parsed) {
@@ -66,12 +69,25 @@ final class StructuredDataCheck implements Check
                     'The page outputs Recipe structured data, but the publication gate does not allow the structured_data scope.',
                     'Render JSON-LD only when the gate allows structured_data.', ['url' => $t->url]);
             } elseif (! $hasRecipe && $t->expectStructuredData === true) {
-                $context->add($g, 'structured_data_missing', I::WARNING, 'entity', $key,
-                    'The gate allows structured data, but the page has no Recipe JSON-LD.',
-                    'Render Recipe JSON-LD for this record.', ['url' => $t->url]);
+                $missing[$key] = $t->url;
             }
             if (! in_array('BreadcrumbList', $types, true)) {
                 $withoutBreadcrumbs++;
+            }
+        }
+
+        // A record whose text does not read as a recipe gets no Recipe markup
+        // on purpose (RecipeMarkupQuality); that is a content fix, not a bug.
+        $withheld = self::withheld(array_keys($missing));
+        foreach ($missing as $key => $url) {
+            if (isset($withheld[$key])) {
+                $context->add($g, 'recipe_markup_withheld', I::WARNING, 'entity', $key,
+                    'No Recipe structured data: '.$withheld[$key],
+                    'Fix the record in the editor (approved edition with real ingredient lines and steps); the markup returns by itself.', ['url' => $url]);
+            } else {
+                $context->add($g, 'structured_data_missing', I::WARNING, 'entity', $key,
+                    'The gate allows structured data, but the page has no Recipe JSON-LD.',
+                    'Render Recipe JSON-LD for this record.', ['url' => $url]);
             }
         }
 
@@ -138,5 +154,33 @@ final class StructuredDataCheck implements Check
                 'BreadcrumbList without a valid itemListElement (each element needs position and name, all but the last an item URL).',
                 'Fix the BreadcrumbList structure.', ['url' => $url]);
         }
+    }
+
+    /**
+     * Why the Recipe markup of these archive records is withheld, by subject key.
+     *
+     * @param  list<string>  $keys  subject keys "archive_recipe:ID"
+     * @return array<string, string>
+     */
+    public static function withheld(array $keys): array
+    {
+        $ids = [];
+        foreach ($keys as $key) {
+            if (preg_match('/^archive_recipe:(\d+)$/', $key, $m) === 1) {
+                $ids[] = (int) $m[1];
+            }
+        }
+        $out = [];
+        foreach (array_chunk($ids, 500) as $chunk) {
+            foreach (ArchiveRecipe::query()->whereIn('id', $chunk)->with('editions')->get() as $r) {
+                [$ingredients, $steps] = $r->shownLines();
+                if (! RecipeMarkupQuality::fitForRecipeMarkup($ingredients, $steps)) {
+                    $out['archive_recipe:'.$r->id] = $steps === [] ? 'the record has no steps.'
+                        : RecipeMarkupQuality::fragmentCount($ingredients).' of '.count($ingredients).' ingredient lines read as pieces of sentences.';
+                }
+            }
+        }
+
+        return $out;
     }
 }

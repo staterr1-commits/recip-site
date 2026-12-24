@@ -35,6 +35,21 @@
         </div>
     </div>
 
+    @php $seo = \App\Seo\Content\RecordSeoPanel::for($recipe); @endphp
+    <h2>Search (SEO)</h2>
+    <div class="box">
+        <b>In search results</b><br>
+        Title ({{ $seo['title_length'] }} characters): {{ $seo['title'] }}<br>
+        Description ({{ $seo['description_length'] }}): {{ $seo['description'] }}<br>
+        Address: {{ $seo['url'] }}<br>
+        Structured data: {{ $seo['markup'] }}<br>
+        Linked from: @if ($seo['cuisine_hub'])<a href="{{ $seo['cuisine_hub'] }}">cuisine page</a> · @endif <a href="{{ $seo['collection_hub'] }}">collection page</a><br>
+        Search intent the title answers: {{ $seo['intent'] }}<br>
+        <b>Last audit</b> @if ($seo['audit_run'])(run #{{ $seo['audit_run'] }}) @endif
+        @forelse ($seo['issues'] as $i)<br>· {{ $i->severity }} {{ $i->check_code }}: {{ $i->description }} <i>{{ $i->recommendation }}</i>
+        @empty<br>No findings for this record. @endforelse
+    </div>
+
     <h2>Original text (verbatim, never edited)</h2>
     @if ($recipe->isMetadataOnly())
         <p>Metadata only: the text of this source is not stored (rights group {{ $recipe->rights_group }}).</p>

@@ -15,7 +15,7 @@ return [
         'enabled' => filter_var(env('SEO_AI_AUDIT_ENABLED', false), FILTER_VALIDATE_BOOL),
 
         // Version of the rules; stored with every run so results stay comparable.
-        'algorithm_version' => 'e1.1',
+        'algorithm_version' => 'e1.2',
 
         // Most pages rendered in one run. Pages beyond the limit are reported
         // as not_verified, never as passed.
@@ -31,6 +31,16 @@ return [
         // Length guidelines (characters) for the HTML title and meta description.
         'title_length' => ['min' => 10, 'max' => 65],
         'description_length' => ['min' => 50, 'max' => 160],
+
+        // Internal links (e1.2): pages reached by following links from the
+        // rendered pages (pagination, filters, anything not in the inventory)
+        // are requested in-process up to this many; beyond it orphans and click
+        // depth are reported as not_verified.
+        'link_probe_limit' => 6000,
+        // Click depth from the home page above which a page counts as deep.
+        'deep_click_depth' => 4,
+        // Visible words inside <main> below which an indexable recipe page is thin.
+        'thin_words' => 150,
     ],
 
     /*
@@ -47,7 +57,7 @@ return [
 
         // E1 rule versions whose runs may be analysed. A fix is only verified
         // between two runs of the same version (same set of checks).
-        'compatible_audit_versions' => ['e1.1'],
+        'compatible_audit_versions' => ['e1.1', 'e1.2'],
 
         /*
          * Global E1 codes whose disappearance after DONE may count as a
@@ -87,5 +97,16 @@ return [
         'min_words' => 3,
         'max_chars' => 125,
         'batch_limit' => 200,
+    ],
+
+    /*
+     * Search performance (Google Search Console / Bing Webmaster exports,
+     * imported with seo:search:import) and the opportunities built from it.
+     */
+    'search' => [
+        // A query needs this many impressions in the period to be considered.
+        'min_impressions' => 10,
+        // A page needs this many impressions before a low CTR means anything.
+        'low_ctr_min_impressions' => 50,
     ],
 ];

@@ -77,7 +77,7 @@ class TemplatesDoNotReadRawYearTest extends TestCase
     public function test_archive_recipe_display_methods_use_the_presenter(): void
     {
         $code = file_get_contents(app_path('Models/ArchiveRecipe.php'));
-        preg_match_all('/function (metaDescription|toSchemaOrg)\(\).*?\n    }\n/s', $code, $m);
+        preg_match_all('/function (metaDescription|toSchemaOrg)\([^)]*\).*?\n    }\n/s', $code, $m);
         $this->assertCount(2, $m[0]);
         foreach ($m[0] as $body) {
             foreach (self::RAW as $field) {

@@ -9,6 +9,7 @@ use App\Support\Catalog\CatalogDirectory;
 use App\Support\Catalog\CatalogFilters;
 use App\Support\Catalog\GateCache;
 use App\Support\Publication\PublicationGate;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\View\View;
@@ -76,6 +77,8 @@ class ArchiveRecipeController extends Controller
         return view('archive.collection', [
             'collection' => $collection,
             'label' => ArchiveRecipe::labelForCollection($collection),
+            // The collection's own name, so its title differs from the cuisine page.
+            'name' => (string) (config('archive_catalog.collections.'.$collection.'.name') ?? ArchiveRecipe::labelForCollection($collection)),
             'recipes' => $recipes,
         ]);
     }
@@ -117,7 +120,7 @@ class ArchiveRecipeController extends Controller
         return view('archive.browse', [
             'recipes' => $recipes,
             'filters' => $filters,
-            'cultures' => $facet('culture'),
+            'cultures' => CatalogDirectory::foldCounts($facet('culture')),
             'collections' => $facet('collection'),
             'themes' => CatalogTheme::query()->visible()->orderBy('position')->orderBy('title')->get(['id', 'slug', 'title']),
         ]);
@@ -141,13 +144,19 @@ class ArchiveRecipeController extends Controller
      * unknown cuisine is 404; a known one without published recipes shows an
      * empty, noindex page (no draft is revealed).
      */
-    public function cuisine(Request $request, string $culture): View
+    public function cuisine(Request $request, string $culture): View|RedirectResponse
     {
+        // An alias code (e.g. "british") has no page of its own.
+        if (CatalogDirectory::isAlias($culture)) {
+            return redirect()->route('archive-recipes.cuisine', array_filter([
+                'culture' => CatalogDirectory::canonical($culture), 'page' => $request->query('page'),
+            ]), 301);
+        }
         abort_unless(CatalogDirectory::exists($culture), 404);
 
         $recipes = ArchiveRecipe::query()
             ->visibleOnSite(PublicationPermission::SCOPE_LISTING)
-            ->where('archive_recipes.culture', $culture)
+            ->whereIn('archive_recipes.culture', CatalogDirectory::members($culture))
             ->select(array_map(fn ($c) => 'archive_recipes.'.$c, ArchiveRecipe::LISTING_COLUMNS))
             ->with('bibliographicSource')
             ->orderBy('archive_recipes.title')->orderBy('archive_recipes.id')

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Cuisine;
 use App\Models\PublicationPermission;
+use App\Models\Recipe;
 use Illuminate\View\View;
 
 class CuisineController extends Controller
@@ -15,6 +16,8 @@ class CuisineController extends Controller
             'intro' => 'Browse recipes by cooking tradition.',
             'items' => Cuisine::withCount(['recipes' => fn ($query) => $query->visibleOnSite(PublicationPermission::SCOPE_LISTING)])->orderBy('name')->get(),
             'route' => 'cuisines.show',
+            // Any modern recipe in listings at all: without one the index is noindex.
+            'recipesListed' => Recipe::query()->visibleOnSite(PublicationPermission::SCOPE_LISTING)->exists(),
         ]);
     }
 

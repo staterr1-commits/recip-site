@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\SecurityHeaders;
+use App\Support\Http\HostGuard;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Global, so that error pages (also for unknown URLs) get the headers too.
         $middleware->append(SecurityHeaders::class);
+        // Only the site's own domain is answered (Host header attack); not
+        // enforced in local development and tests (TrustHosts skips them).
+        $middleware->trustHosts(at: fn () => HostGuard::patterns(), subdomains: false);
         $middleware->alias(['admin' => EnsureAdmin::class]);
         // Check the administrator before route-model binding, so that a
         // non-admin cannot probe record ids (403 for all, never 404).

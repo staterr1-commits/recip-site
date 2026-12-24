@@ -12,8 +12,8 @@
         isset($v['q']) ? ['label' => '“'.$v['q'].'”', 'url' => $with(['q' => null])] : null,
     ]);
 @endphp
-@section('title', 'Historical recipes'.($page > 1 ? ' – page '.$page : ''))
-@section('description', 'Browse historical recipes from old cookbooks by cuisine, collection and theme on '.config('app.name').'.')
+@section('title', 'Browse historical recipes'.($page > 1 ? ' – page '.$page : ''))
+@section('description', 'Browse historical recipes from old cookbooks by cuisine, collection and theme on '.config('app.name').'.'.($page > 1 ? ' Page '.$page.'.' : ''))
 @section('canonical', route('archive-recipes.browse'))
 @if ($filters->isFiltered() || $page > 1 || $recipes->total() === 0)
     @section('robots', 'noindex,follow')
@@ -22,7 +22,7 @@
 @section('content')
     <div class="mf-wrap">
         <x-breadcrumbs :items="[['Home', route('home')], ['Historical recipes', route('archive-recipes.index')], ['Browse']]" />
-        <div class="mf-cat-head"><h1 class="mf-h1">Browse historical recipes</h1><span class="mf-muted">Recipes from old cookbooks of {{ count($labels) }} cuisines</span></div>
+        <div class="mf-cat-head"><h1 class="mf-h1">Browse historical recipes</h1><span class="mf-muted">Recipes from old cookbooks{{ ($withRecipes = \App\Support\Catalog\CatalogDirectory::cuisinesWithRecipes()) > 1 ? ' of '.$withRecipes.' cuisines' : '' }}</span></div>
 
         <form method="get" action="{{ route('archive-recipes.browse') }}" class="mf-searchbar" role="search" aria-label="Search historical recipes">
             <label class="sr-only" for="f-q">Search</label>
@@ -42,7 +42,7 @@
         @endif
 
         <div class="mf-cat">
-            <aside class="mf-facets" aria-label="Filters">@include('archive.partials.facets')</aside>
+            <aside class="mf-facets" aria-label="Filters"><h2 class="sr-only">Filters</h2>@include('archive.partials.facets')</aside>
             <div>
                 <div class="mf-toolbar">
                     <button class="mf-btn mf-btn-ghost mf-btn-sm mf-filters-btn" type="button" data-toggle="mf-filters" aria-controls="mf-filters" aria-expanded="false">

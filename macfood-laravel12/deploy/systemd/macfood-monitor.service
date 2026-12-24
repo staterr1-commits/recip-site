@@ -1,0 +1,7 @@
+[Unit]
+Description=MacFood monitoring checks
+
+[Service]
+Type=oneshot
+ExecStart=/opt/macfood/deploy/scripts/monitor.sh
+SuccessExitStatus=1

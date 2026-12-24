@@ -1,7 +1,8 @@
 @extends('layouts.app')
 
-@section('title', $label.' historical recipes'.($recipes->currentPage() > 1 ? ' – page '.$recipes->currentPage() : ''))
-@section('description', 'Browse '.number_format($recipes->total()).' '.$label.' historical recipes from old cookbooks on '.config('app.name').'. Each recipe credits the book it comes from.')
+@php $name = $name ?? $label; @endphp
+@section('title', $name.' — historical recipes'.($recipes->currentPage() > 1 ? ', page '.$recipes->currentPage() : ''))
+@section('description', 'The '.$name.' collection: '.number_format($recipes->total()).' historical recipes from old cookbooks on '.config('app.name').', each with the book it comes from.'.($recipes->currentPage() > 1 ? ' Page '.$recipes->currentPage().'.' : ''))
 @section('canonical', url()->current().($recipes->currentPage() > 1 ? '?page='.$recipes->currentPage() : ''))
 
 @section('content')

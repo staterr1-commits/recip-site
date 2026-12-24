@@ -61,7 +61,7 @@ class SearchSuggestions
                 if ($url === null) {
                     continue;
                 }
-                $out[] = ['label' => (string) $recipe->title, 'url' => $url,
+                $out[] = ['label' => $recipe instanceof ArchiveRecipe ? $recipe->displayTitle() : (string) $recipe->title, 'url' => $url,
                     'kind' => $recipe instanceof ArchiveRecipe ? 'historical recipe' : 'recipe', 'hint' => null];
             }
         }

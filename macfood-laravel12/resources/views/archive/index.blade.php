@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Historical recipes')
+@section('title', 'Historical recipe collections')
 @section('description', 'Historical recipes from old cookbooks, grouped by collection and cuisine. Every recipe credits the book it comes from.')
 @if ($collections->isEmpty())
     @section('robots', 'noindex,follow')

@@ -1,7 +1,7 @@
 @extends('layouts.page')
 
 @section('title', 'Terms of Use')
-@section('description', 'The terms that apply when you use '.config('app.name').'.')
+@section('description', 'The terms that apply when you use '.config('app.name').': using the recipes, the sources we credit, your contributions and our limits of liability.')
 @section('heading', 'Terms of Use')
 @section('updated', 'December 21, 2026')
 

@@ -19,7 +19,7 @@ class ContactMessage extends Model
 
     protected function casts(): array
     {
-        return ['read_at' => 'datetime'];
+        return ['read_at' => 'datetime', 'notified_at' => 'datetime'];
     }
 
     public static function retentionDays(): int

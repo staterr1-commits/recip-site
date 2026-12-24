@@ -5,25 +5,25 @@
     // Metadata-only records keep no text; only the owner preview can reach them.
     $textless = $textless ?? false;
     $title = $recipe->displayTitle();
-    $original = $recipe->title_original && $recipe->title_original !== $title ? $recipe->title_original : null;
-    $ingredients = $recipe->ingredientLines();
-    $steps = $recipe->directionSteps();
+    $original = $recipe->originalTitleForDisplay();
+    // The original as the page reads it (ArchiveRecipe::readingLines).
+    [$ingredients, $steps] = $recipe->readingLines();
     // An approved edition is shown only while it still matches the archived
     // original it was made from; the original stays one click away.
-    $edition = $recipe->editions->where('status', 'approved')->where('based_on_sha256', $recipe->record_sha256)->sortByDesc('version')->first();
-    $shownIngredients = $edition ? array_values((array) $edition->ingredients) : $ingredients;
-    $shownSteps = $edition ? array_values((array) $edition->directions) : $steps;
+    $edition = $recipe->shownEdition();
+    [$shownIngredients, $shownSteps] = $recipe->shownLines();
     $attribution = $recipe->attribution();
     $year = $attribution->editionYearForDisplay();
     $book = $attribution->titleForDisplay();
     $author = $attribution->authorLine();
     $culture = $recipe->cultureLabel();
     // Titles that several records share carry the book and year (title_suffix).
-    $pageTitle = $recipe->publicTitle();
-    $headTitle = $recipe->publicTitle($edition?->title ?: $title);
+    $pageTitle = $recipe->publicTitle($recipe->shownTitle());
+    $headTitle = $pageTitle;
 @endphp
 
-@section('title', $pageTitle)
+{{-- A one-word title ("Absinthe") says what kind of page it is in search results. --}}
+@section('title', mb_strlen($pageTitle) < 25 ? $pageTitle.' — historical recipe' : $pageTitle)
 @section('description', $recipe->metaDescription())
 @section('og_type', 'article')
 @section('canonical', $preview ? route('home') : $recipe->url())
@@ -32,9 +32,10 @@
     @push('banner')<div class="mf-banner"><b>Owner preview</b> · Not public · status: {{ $recipe->status }} · the publication gate decides what visitors see · <a href="{{ route('admin.catalog.show', $recipe) }}">Back to the record</a></div>@endpush
 @endif
 
-@if (! $preview && $recipe->allowsStructuredData())
+{{-- Recipe markup only for a record that reads as a recipe (App\Seo\Content\RecipeMarkupQuality). --}}
+@if (! $preview && $recipe->allowsStructuredData() && \App\Seo\Content\RecipeMarkupQuality::fitForRecipeMarkup(array_values($shownIngredients), array_values($shownSteps)))
     @push('head')
-        <script type="application/ld+json">{!! json_encode($recipe->toSchemaOrg(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+        <script type="application/ld+json">{!! json_encode($recipe->toSchemaOrg(array_values($shownIngredients), array_values($shownSteps)), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
     @endpush
 @endif
 
@@ -51,7 +52,7 @@
             <div>
                 <p class="mf-kicker">Historical recipe{{ $year ? ' · '.$year : '' }}</p>
                 <div class="mf-chips">
-                    @if ($culture && $recipe->culture)<a class="mf-chip" href="{{ route('archive-recipes.cuisine', $recipe->culture) }}">{{ $culture }}</a>@endif
+                    @if ($culture && ($cuisineUrl = \App\Support\Catalog\CatalogDirectory::urlFor($recipe->culture)))<a class="mf-chip" href="{{ $cuisineUrl }}">{{ $culture }}</a>@elseif ($culture)<span class="mf-chip">{{ $culture }}</span>@endif
                     @if ($recipe->collectionLabel() !== $culture)<a class="mf-chip" href="{{ $recipe->collectionUrl() }}">{{ $recipe->collectionLabel() }}</a>@endif
                 </div>
                 <h1 class="mf-h1">{{ $headTitle }}</h1>
@@ -60,7 +61,7 @@
                     <p class="mf-from">From <cite>{{ $book }}</cite>{{ $author ? (str_starts_with($author, 'attributed') ? ', ' : ' by ').$author : '' }}{{ $year ? ', '.$year : '' }}</p>
                 @endif
                 <div class="mf-glance" aria-label="At a glance">
-                    <div><b>{{ count($shownIngredients) }}</b><span>{{ \Illuminate\Support\Str::plural('ingredient', count($shownIngredients)) }}</span></div>
+                    @if ($shownIngredients)<div><b>{{ count($shownIngredients) }}</b><span>{{ \Illuminate\Support\Str::plural('ingredient', count($shownIngredients)) }}</span></div>@else<div><b>—</b><span>ingredients given in the method</span></div>@endif
                     <div><b>{{ count($shownSteps) }}</b><span>{{ \Illuminate\Support\Str::plural('step', count($shownSteps)) }}</span></div>
                     <div><b>—</b><span>time not stated in the source</span></div>
                 </div>
@@ -102,7 +103,7 @@
                     </ul>
                     <button class="mf-linkbtn" type="button" data-reset="panel-ingredients">Clear ticks</button>
                 @else
-                    <p class="mf-muted">The original recipe does not list ingredients separately.</p>
+                    <p class="mf-muted">The original recipe does not list ingredients separately. The quantities are given in the method.</p>
                 @endif
             </section>
 

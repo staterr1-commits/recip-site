@@ -1,0 +1,11 @@
+[Unit]
+OnFailure=macfood-failure-alert@%n.service
+Description=MacFood: restore the newest backup into a throw-away database and compare
+After=mariadb.service macfood-backup.service
+
+[Service]
+Type=oneshot
+User=macfood-backup
+Environment=MYSQL_DEFAULTS_FILE=/etc/macfood/backup.my.cnf
+ExecStart=/opt/macfood/deploy/scripts/restore_verify.sh
+Nice=15

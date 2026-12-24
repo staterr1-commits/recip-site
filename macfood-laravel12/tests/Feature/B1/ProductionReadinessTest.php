@@ -50,6 +50,16 @@ class ProductionReadinessTest extends TestCase
         $this->get('/recipes/no-such-recipe')->assertNotFound()->assertSee('Page not found')->assertDontSee('no-such-recipe');
     }
 
+    public function test_modern_recipe_indexes_stay_out_of_search_engines_while_empty(): void
+    {
+        foreach (['/categories', '/cuisines'] as $uri) {
+            $this->get($uri)->assertOk()->assertSee('<meta name="robots" content="noindex,follow">', false)
+                ->assertSee('Modern recipes are not published yet');
+        }
+        $pages = $this->get('/sitemap-pages.xml')->assertOk();
+        $pages->assertDontSee(route('categories.index').'</loc>', false)->assertDontSee(route('cuisines.index').'</loc>', false);
+    }
+
     public function test_server_error_and_maintenance_pages_reveal_nothing(): void
     {
         config()->set('app.debug', false);
@@ -60,6 +70,10 @@ class ProductionReadinessTest extends TestCase
             ->assertSee('<meta name="robots" content="noindex,nofollow">', false);
         $this->assertSecurityHeaders($boom);
         $this->get('/_b1-down')->assertStatus(503)->assertSee('Back soon');
+        Route::get('/_b1-denied', fn () => abort(403));
+        Route::get('/_b1-expired', fn () => abort(419));
+        $this->get('/_b1-denied')->assertStatus(403)->assertSee('Access denied')->assertSee('<meta name="robots" content="noindex,nofollow">', false);
+        $this->get('/_b1-expired')->assertStatus(419)->assertSee('Page expired');
     }
 
     public function test_every_page_has_security_headers_and_no_adsense_without_a_decision(): void

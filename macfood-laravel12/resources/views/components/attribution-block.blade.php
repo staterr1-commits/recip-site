@@ -29,7 +29,9 @@
             <p style="margin-top:12px" class="mf-muted">{{ $source['year_note'] }}</p>
         @endif
         @if ($source['transcription'])
-            <p style="margin-top:12px">The recipe title is kept as in the book. Text layer: {{ $source['transcription'] }}.</p>
+            {{-- Internal review codes such as "(category A)" are not for visitors. --}}
+            @php($layer = trim((string) preg_replace('/\s*\((?:category|rights group|audit group)[^)]*\)/i', '', $source['transcription'])))
+            <p style="margin-top:12px">The recipe title is kept as in the book. Transcription: {{ ['project-gutenberg' => 'Project Gutenberg'][$layer] ?? $layer }}.</p>
         @endif
     @else
         <p>The source of this recipe has not been recorded yet.</p>

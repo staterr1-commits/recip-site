@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('canonical', $isFiltered ? route('home') : url()->current().($recipes->currentPage() > 1 ? '?page='.$recipes->currentPage() : ''))
-@section('description', 'Historical recipes from old cookbooks of 31 cuisines, with the source of every recipe, and simple modern recipes. Search, browse by cuisine or collection.')
+@section('description', 'Historical recipes from old cookbooks'.($cuisineTotal > 1 ? ' of '.$cuisineTotal.' cuisines' : '').', with the source of every recipe, and simple modern recipes. Search, browse by cuisine or collection.')
 @if ($isFiltered)
     @section('robots', 'noindex,follow')
 @endif
@@ -21,7 +21,7 @@
             <div class="mf-wrap">
                 <p class="mf-kicker">Historical recipe archive</p>
                 <h1 class="mf-h1">What would you like to cook today?</h1>
-                <p class="mf-lead">Recipes from historical cookbooks of {{ count(config('archive_catalog.cultures')) }} cuisines — transcribed, searchable and ready to read at the stove.</p>
+                <p class="mf-lead">Recipes from historical cookbooks{{ $cuisineTotal > 1 ? ' of '.$cuisineTotal.' cuisines' : '' }} — transcribed, searchable and ready to read at the stove.</p>
                 <form class="mf-bigsearch" action="{{ route('search') }}" method="GET" role="search">
                     <label for="home-q" class="sr-only">Search recipes</label>
                     <svg class="mf-icon" viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -36,8 +36,8 @@
                 @endif
                 <div class="mf-stats" aria-label="The archive in numbers">
                     @if ($historicalTotal > 0)<div><b>{{ number_format($historicalTotal) }}</b>historical {{ \Illuminate\Support\Str::plural('recipe', $historicalTotal) }}</div>@endif
-                    <div><b>{{ count(config('archive_catalog.cultures')) }}</b>cuisines</div>
-                    <div><b>{{ count(config('archive_catalog.collections')) }}</b>collections</div>
+                    @if ($cuisineTotal > 0)<div><b>{{ $cuisineTotal }}</b>{{ \Illuminate\Support\Str::plural('cuisine', $cuisineTotal) }}</div>@endif
+                    @if ($collectionTotal > 0)<div><b>{{ $collectionTotal }}</b>{{ \Illuminate\Support\Str::plural('collection', $collectionTotal) }}</div>@endif
                 </div>
             </div>
         </section>
@@ -80,7 +80,7 @@
                 <nav class="mf-crumbs" aria-label="Breadcrumb"><a href="{{ route('home') }}">Home</a> / <span aria-current="page">Modern recipes</span></nav>
             @endif
             <div class="mf-sec-h">
-                <h2 id="recipes-heading" class="mf-h2">@if ($isFiltered) Matching recipes @else Modern recipes @endif</h2>
+                @if ($isFiltered)<h1 id="recipes-heading" class="mf-h2">Matching recipes</h1>@else<h2 id="recipes-heading" class="mf-h2">Modern recipes</h2>@endif
                 <p class="mf-muted" style="margin:0">{{ number_format($recipes->total()) }} {{ \Illuminate\Support\Str::plural('recipe', $recipes->total()) }}</p>
             </div>
             @include('partials.search-form', [

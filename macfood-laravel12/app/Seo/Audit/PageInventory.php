@@ -29,12 +29,14 @@ final class PageInventory
         $recipe = PublicationPermission::TYPE_RECIPE;
         $archive = PublicationPermission::TYPE_ARCHIVE_RECIPE;
         $archiveListed = $gate->ids($archive, self::LISTING) !== [];
+        // The modern-recipe indexes are noindex until a modern recipe is listed.
+        $recipesListed = $gate->ids($recipe, self::LISTING) !== [];
         $unaddressable = [];
 
         $pages = [
             new PageTarget(route('home'), PageTarget::KIND_STATIC, 'home', true),
-            new PageTarget(route('categories.index'), PageTarget::KIND_STATIC, 'categories.index', true),
-            new PageTarget(route('cuisines.index'), PageTarget::KIND_STATIC, 'cuisines.index', true),
+            new PageTarget(route('categories.index'), PageTarget::KIND_STATIC, 'categories.index', $recipesListed),
+            new PageTarget(route('cuisines.index'), PageTarget::KIND_STATIC, 'cuisines.index', $recipesListed),
             new PageTarget(route('archive-recipes.index'), PageTarget::KIND_STATIC, 'archive-recipes.index', $archiveListed),
             new PageTarget(route('about'), PageTarget::KIND_STATIC, 'about', true),
             new PageTarget(route('privacy'), PageTarget::KIND_STATIC, 'privacy', true),

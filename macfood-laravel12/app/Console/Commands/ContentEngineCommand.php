@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Content\Engine\ContentEngine;
 use App\Content\Engine\Demand\DataForSeoDemandProvider;
 use App\Content\Engine\Demand\MockDemandProvider;
+use App\Content\Engine\Demand\WikipediaDemandProvider;
 use App\Content\Pipeline\Serp\DataForSeoSerpProvider;
 use App\Content\Pipeline\Serp\MockSerpProvider;
 use App\Content\Pipeline\Serp\NullSerpProvider;
@@ -22,7 +23,7 @@ use Illuminate\Console\Command;
 class ContentEngineCommand extends Command
 {
     protected $signature = 'content:engine
-        {--demand= : mock or dataforseo (default from config)}
+        {--demand= : mock, wikipedia (free interest signal) or dataforseo (paid search volume); default from config}
         {--serp=mock : none, mock or dataforseo}
         {--serp-top=50 : SERP queries for the top clusters}
         {--allow-paid : Allow calls that cost money}
@@ -71,6 +72,7 @@ class ContentEngineCommand extends Command
         }
         $demand = match ($demandName) {
             'mock' => new MockDemandProvider,
+            'wikipedia' => new WikipediaDemandProvider((array) ($cfg['engine']['wikipedia'] ?? [])),
             'dataforseo' => new DataForSeoDemandProvider($dfs, $cfg['engine']['dataforseo_search_volume']),
             default => null,
         };

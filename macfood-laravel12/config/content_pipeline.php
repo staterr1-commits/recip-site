@@ -156,6 +156,9 @@ return [
         'waves' => ['count' => 5, 'size' => 1000],
         // Demand data: "mock" (supply-based proxy, labelled MOCK) or "dataforseo" (paid, Labs keyword overview).
         'demand' => env('CONTENT_ENGINE_DEMAND', 'mock'),
+        // Free interest signal (official MediaWiki API, no key): page views of the
+        // matching English Wikipedia article. Not search volume; labelled so.
+        'wikipedia' => ['days' => 60, 'timeout' => 20, 'pause_ms' => 1000, 'max_searches' => 100, 'user_agent' => env('SEO_HTTP_USER_AGENT', 'MacFoodSEO/1.0 (content planning)')],
         // Google Ads search volume (live), up to 1 000 keywords per call; price from
         // OpenSEO's source (shared/billing.ts, 2026-12-21), NOT VERIFIED on dataforseo.com.
         'dataforseo_search_volume' => ['usd_per_call' => 0.09, 'keywords_per_call' => 1000],

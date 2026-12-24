@@ -1,5 +1,9 @@
 @php
-    $pageTitle = trim($__env->yieldContent('title'));
+    // @section('title', $value) stores the value already escaped and the
+    // tags below escape it again: decode once so "Miss Leslie's" is not
+    // shown as "Miss Leslie&#039;s" in the tab, search results and shares.
+    $section = fn (string $name) => trim(html_entity_decode($__env->yieldContent($name), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    $pageTitle = $section('title');
     $fullTitle = $pageTitle !== '' ? $pageTitle.' | '.config('app.name') : config('app.name').' — Simple recipes from around the world';
     // Search results show about 65 characters: a long page title (a shared
     // recipe title with its book) drops the brand, then is cut at a word.
@@ -8,9 +12,13 @@
     if (mb_strlen($fullTitle) > 65) {
         $fullTitle = \App\Support\Seo\TitleFit::fit($pageTitle, 65);
     }
-    $description = trim($__env->yieldContent('description')) ?: 'MacFood is a free recipe collection with clear ingredients and step-by-step instructions from cuisines around the world.';
-    $canonical = trim($__env->yieldContent('canonical')) ?: url()->current();
-    $robots = trim($__env->yieldContent('robots')) ?: 'index,follow';
+    $description = $section('description') ?: 'MacFood is a free recipe collection with clear ingredients and step-by-step instructions from cuisines around the world.';
+    $canonical = $section('canonical') ?: url()->current();
+    $robots = $section('robots') ?: 'index,follow';
+    // Not indexable (staging, config macfood.indexable): nothing is indexed.
+    if (config('macfood.indexable') !== true) {
+        $robots = 'noindex,nofollow';
+    }
     // Ads only after a separate decision of the owner (macfood.adsense_allowed).
     // Never on an owner preview (admin area).
     $adsenseClient = config('macfood.adsense_allowed') === true && ! request()->is('admin/*') ? config('macfood.adsense_client') : null;
@@ -96,11 +104,11 @@
             @endforeach
             <div class="mf-mnav-more">
                 <div>
-                    <h2 id="mf-menu-explore">Explore</h2>
+                    <p class="mf-mnav-h" id="mf-menu-explore">Explore</p>
                     <ul aria-labelledby="mf-menu-explore">@foreach ($explore as $item)<li><a href="{{ $item['url'] }}" @if ($item['current']) aria-current="page" @endif>{{ $item['label'] }}</a></li>@endforeach</ul>
                 </div>
                 <div>
-                    <h2 id="mf-menu-legal">About &amp; legal</h2>
+                    <p class="mf-mnav-h" id="mf-menu-legal">About &amp; legal</p>
                     <ul aria-labelledby="mf-menu-legal">@foreach ($legal as $item)<li><a href="{{ $item['url'] }}" @if ($item['current']) aria-current="page" @endif>{{ $item['label'] }}</a></li>@endforeach</ul>
                 </div>
             </div>

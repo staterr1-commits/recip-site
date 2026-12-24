@@ -141,7 +141,7 @@ return [
 
     // Readable culture names for the "world cuisines" navigation.
     'cultures' => [
-        'american-historical' => 'Early American',
+        'american-historical' => 'American',
         'argentina' => 'Argentine',
         'australia' => 'Australian',
         'austria' => 'Austrian',
@@ -172,6 +172,17 @@ return [
         'united-kingdom' => 'British',
         'us-louisiana' => 'Louisiana Creole',
         'west-indies' => 'West Indian',
+    ],
+    /*
+     | Other culture codes in the data that mean the same cuisine as a code
+     | above (the Gutenberg import uses plain names). Display and navigation
+     | only: the records keep their code. Each alias has no page of its own;
+     | its URL redirects to the cuisine it belongs to.
+     */
+    'culture_aliases' => [
+        'american' => 'american-historical',
+        'british' => 'united-kingdom',
+        'italian' => 'italy',
     ],
     /*
      | Regions for the "Cuisines of the world" navigation (display grouping

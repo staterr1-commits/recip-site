@@ -5,14 +5,18 @@ namespace App\Models;
 use App\Support\Archive\ArchiveZipReader;
 use App\Support\Archive\CatalogRecord;
 use App\Support\Attribution\AttributionPresenter;
+use App\Support\Catalog\CatalogDirectory;
+use App\Support\Gutenberg\GutenbergReading;
 use App\Support\Media\RecipeImage;
 use App\Support\Publication\PublicationGate;
+use App\Support\Text\PublicText;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Routing\Exceptions\UrlGenerationException;
+use Illuminate\Support\Str;
 
 /**
  * A recipe from the open-recipe-archive pilot. Records are imported as
@@ -180,7 +184,7 @@ class ArchiveRecipe extends Model
     public function cultureLabel(): ?string
     {
         return $this->culture === null ? null
-            : (config('archive_catalog.cultures.'.$this->culture) ?? ucwords(str_replace('-', ' ', (string) $this->culture)));
+            : (CatalogDirectory::label(CatalogDirectory::canonical((string) $this->culture)) ?? ucwords(str_replace('-', ' ', (string) $this->culture)));
     }
 
     public function bibliographicSource(): BelongsTo
@@ -227,11 +231,13 @@ class ArchiveRecipe extends Model
         // A plain-text transcription sets its headings in capitals; the
         // importer keeps that heading in title_original and stores the
         // same words in normal case in title (nothing else changes).
+        // The words stay as printed; PublicText only repairs the form
+        // (stray transcription marks, capitals, look-alike letters).
         if ($this->origin_type === self::ORIGIN_GUTENBERG) {
-            return (string) ($this->title ?: $this->title_original);
+            return PublicText::title(PublicText::withoutMarkup((string) ($this->title ?: $this->title_original)));
         }
 
-        return (string) ($this->title_original ?: $this->title);
+        return PublicText::title((string) ($this->title_original ?: $this->title));
     }
 
     /**
@@ -322,6 +328,78 @@ class ArchiveRecipe extends Model
         ), fn (string $line) => $line !== ''));
     }
 
+    /** @var array{0: list<string>, 1: list<string>}|null */
+    private ?array $reading = null;
+
+    /**
+     * The original text as the public page reads it: for a Project Gutenberg
+     * record the lines read again from the stored book text (see
+     * GutenbergReading: method steps no longer lose wrapped lines), for any
+     * other record the stored lines; both with the form repaired by
+     * PublicText. No word or quantity is changed; the stored columns stay
+     * as they are.
+     *
+     * @return array{0: list<string>, 1: list<string>}
+     */
+    public function readingLines(): array
+    {
+        if ($this->reading !== null) {
+            return $this->reading;
+        }
+        $lines = [$this->ingredientLines(), $this->directionSteps()];
+        if ($this->origin_type === self::ORIGIN_GUTENBERG && ! $this->isMetadataOnly() && trim((string) $this->body_markdown) !== '') {
+            $lines = GutenbergReading::read((string) $this->body_markdown, $lines[0]) ?? $lines;
+        }
+
+        $gutenberg = $this->origin_type === self::ORIGIN_GUTENBERG;
+
+        return $this->reading = [PublicText::lines($lines[0], $gutenberg), PublicText::lines($lines[1], $gutenberg)];
+    }
+
+    /**
+     * The heading as printed, for display under the title (transcription
+     * marks removed, words unchanged), or null when it reads the same as
+     * the title.
+     */
+    public function originalTitleForDisplay(): ?string
+    {
+        if (! $this->title_original) {
+            return null;
+        }
+        $original = PublicText::clean(PublicText::withoutMarkup((string) $this->title_original));
+
+        return $original !== '' && $original !== $this->shownTitle() ? $original : null;
+    }
+
+    /** The approved edition the page shows, while it still matches the archived original. */
+    public function shownEdition(): ?RecipeEdition
+    {
+        return $this->editions->where('status', 'approved')->where('based_on_sha256', $this->record_sha256)->sortByDesc('version')->first();
+    }
+
+    /** Title the page shows: the approved edition's, else the source title. */
+    public function shownTitle(): string
+    {
+        $edition = $this->shownEdition();
+
+        return $edition?->title ? PublicText::title($edition->title) : $this->displayTitle();
+    }
+
+    /**
+     * The ingredient lines and steps the public page shows: an approved
+     * edition while it still matches the archived original, else the original.
+     *
+     * @return array{0: list<string>, 1: list<string>}
+     */
+    public function shownLines(): array
+    {
+        $edition = $this->shownEdition();
+
+        return $edition
+            ? [PublicText::lines((array) $edition->ingredients, $this->origin_type === self::ORIGIN_GUTENBERG), PublicText::lines((array) $edition->directions, $this->origin_type === self::ORIGIN_GUTENBERG)]
+            : $this->readingLines();
+    }
+
     public function metaDescription(): string
     {
         $a = $this->attribution();
@@ -329,14 +407,24 @@ class ArchiveRecipe extends Model
         $author = $a->authorLine();
         $book = $a->titleForDisplay();
 
+        [$ingredients, $steps] = $this->shownLines();
+        $i = count($ingredients);
+        $s = count($steps);
+        $steps = $s.' '.Str::plural('step', $s);
+        // The same number the page title carries when a title repeats in a book,
+        // so two recipes of one name never share a description.
+        $n = $this->title_suffix ? (explode('#', (string) $this->title_suffix, 2)[1] ?? null) : null;
+
         return sprintf(
-            '%s: a historical recipe%s%s%s, with %d ingredients and %d steps.',
-            $this->displayTitle(),
+            '%s%s: a historical recipe%s%s%s, %s.',
+            $this->shownTitle(),
+            $n ? ' (no. '.$n.')' : '',
             $book ? ' from '.$book : '',
             $year ? " ({$year})" : '',
             $author ? ($book ? '' : ' from a book').' by '.$author : '',
-            count($this->ingredientLines()),
-            count($this->directionSteps())
+            $i > 0
+                ? 'with '.$i.' '.Str::plural('ingredient', $i).' and '.$steps
+                : 'with the full method in '.$steps
         );
     }
 
@@ -348,8 +436,12 @@ class ArchiveRecipe extends Model
      *
      * @return array<string, mixed>
      */
-    public function toSchemaOrg(): array
+    public function toSchemaOrg(?array $ingredients = null, ?array $steps = null): array
     {
+        // The lines the page shows (an approved edition when there is one).
+        [$readIngredients, $readSteps] = $ingredients === null || $steps === null ? $this->shownLines() : [[], []];
+        $ingredients = array_values($ingredients ?? $readIngredients);
+        $steps = array_values($steps ?? $readSteps);
         $a = $this->attribution();
         $authors = array_map(fn (string $name) => ['@type' => 'Person', 'name' => $name], $a->confirmedAuthors());
         $block = $a->sourceBlock();
@@ -357,16 +449,23 @@ class ArchiveRecipe extends Model
         $data = [
             '@context' => 'https://schema.org',
             '@type' => 'Recipe',
-            'name' => $this->publicTitle(),
+            'name' => $this->publicTitle($this->shownTitle()),
             'url' => $this->url(),
             'description' => $this->metaDescription(),
-            'recipeCuisine' => $this->collectionLabel(),
-            'recipeIngredient' => $this->ingredientLines(),
+            'recipeIngredient' => $ingredients,
             'recipeInstructions' => array_map(
                 fn (string $step) => ['@type' => 'HowToStep', 'text' => $step],
-                $this->directionSteps()
+                $steps
             ),
         ];
+        // A recipe printed as running text has no list (its quantities are in the steps).
+        if ($ingredients === []) {
+            unset($data['recipeIngredient']);
+        }
+        // A cuisine, never a collection or book name; none when the record has no known cuisine.
+        if ($this->culture !== null && ($cuisine = CatalogDirectory::label(CatalogDirectory::canonical((string) $this->culture))) !== null) {
+            $data['recipeCuisine'] = $cuisine;
+        }
         // An image only with cleared rights and an approved ALT text (Г-31).
         if (($image = RecipeImage::for($this)) !== null) {
             $data['image'] = [$image->url];

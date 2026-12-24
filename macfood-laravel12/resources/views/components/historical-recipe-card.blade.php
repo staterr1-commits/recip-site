@@ -6,7 +6,7 @@
     $year = $attribution->editionYearForDisplay();
     $book = $attribution->titleForDisplay();
     $culture = $recipe->cultureLabel();
-    $original = $recipe->title_original && $recipe->title_original !== $recipe->displayTitle() ? $recipe->title_original : null;
+    $original = $recipe->originalTitleForDisplay();
     // A record whose stored collection or slug gives no URL is shown without a link.
     $url = $recipe->pageUrl();
     $tag = $url !== null ? 'a' : 'div';

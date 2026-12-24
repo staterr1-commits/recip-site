@@ -191,7 +191,7 @@ test.describe('admin area in the same system', () => {
         await page.fill('input[name="password"]', process.env.MF_ADMIN_PASSWORD);
         await page.locator('main form button').first().click();
         await page.waitForURL(/\/admin(\/|$)/);
-        for (const path of ['/admin', '/admin/catalog', '/admin/catalog/1', '/admin/media', '/admin/themes']) {
+        for (const path of ['/admin', '/admin/catalog', '/admin/catalog/1', '/admin/media', '/admin/themes', '/admin/messages']) {
             const response = await page.goto(path);
             expect(response.status(), path).toBe(200);
             const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();

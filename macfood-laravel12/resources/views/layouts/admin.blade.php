@@ -17,7 +17,7 @@
     <a class="logo" href="{{ route('admin.dashboard') }}">Mac<span>Food</span><small>Admin</small></a>
     @auth
         <nav aria-label="Admin">
-            @foreach ([['Overview', 'admin.dashboard', 'admin.dashboard'], ['Catalog', 'admin.catalog.index', 'admin.catalog.*'], ['Images &amp; ALT', 'admin.media.index', 'admin.media.*'], ['Themes', 'admin.themes.index', 'admin.themes.*']] as [$label, $route, $active])
+            @foreach ([['Overview', 'admin.dashboard', 'admin.dashboard'], ['Catalog', 'admin.catalog.index', 'admin.catalog.*'], ['Images &amp; ALT', 'admin.media.index', 'admin.media.*'], ['Themes', 'admin.themes.index', 'admin.themes.*'], ['SEO', 'admin.seo.index', 'admin.seo.*'], ['Messages', 'admin.messages.index', 'admin.messages.*']] as [$label, $route, $active])
                 <a href="{{ route($route) }}" @if (request()->routeIs($active)) aria-current="page" @endif>{!! $label !!}</a>
             @endforeach
             <a href="{{ route('home') }}">View site</a>

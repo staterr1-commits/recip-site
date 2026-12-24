@@ -186,7 +186,7 @@ class ArchiveRecipePageTest extends TestCase
         $this->get('/historical-recipes/victorian-britain/a-baked-apple-pudding')->assertNotFound();
         $this->get('/historical-recipes/ye-old-american/A-Baked-Apple-Pudding')->assertNotFound();
         // The bare collection address is now the collection page (see ArchiveListingTest).
-        $this->get('/historical-recipes/ye-old-american')->assertOk()->assertSee('Early American historical recipes');
+        $this->get('/historical-recipes/ye-old-american')->assertOk()->assertSee('Ye Old American Recipe Book — historical recipes');
     }
 
     public function test_title_is_shown_exactly_as_in_the_book(): void

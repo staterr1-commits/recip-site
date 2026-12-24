@@ -47,6 +47,7 @@ class LegacyDumpReader
                 $lineNo++;
                 if (str_starts_with($line, 'INSERT INTO `recipes` VALUES')) {
                     $inRecipes = true;
+
                     continue;
                 }
                 if ($inRecipes && str_starts_with($line, '(')) {

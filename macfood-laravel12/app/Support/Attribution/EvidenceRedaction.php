@@ -60,7 +60,7 @@ final class EvidenceRedaction
     {
         return "MacFood evidence redaction rule r1\n"
             ."1. Input: an archive.org metadata record (JSON object), decoded with key order kept.\n"
-            .'2. The whole value of every key named '.implode(', ', self::KEYS).", at any depth, is replaced by the string \"".self::PLACEHOLDER."\".\n"
+            .'2. The whole value of every key named '.implode(', ', self::KEYS).', at any depth, is replaced by the string "'.self::PLACEHOLDER."\".\n"
             .'3. In a string value of a key named '.implode(', ', self::FRAGMENT_KEYS).', only each fragment matching '.self::LOGIN.' is replaced by "'.self::PLACEHOLDER."\"; the rest of the text is kept.\n"
             ."4. Any other string value that contains an e-mail address is replaced as a whole by the same string.\n"
             ."5. No other value, key or key order is changed.\n"

@@ -205,7 +205,9 @@ class GutenbergImportAndOwnerDecisionsTest extends TestCase
         DB::table('archive_recipes')->where('id', $a)->update(['bibliographic_source_id' => $src->id]);
         $this->assertSame('Apple Pie (Boston Cooking-School Cook Book, 1896)', $s($a)->publicTitle(), 'a verified year is shown');
         $this->assertSame('Common Sense in the Household#1', $s($b)->title_suffix);
-        $this->assertSame('APPLE PIE. (Common Sense in the Household, no. 1)', $s($b)->publicTitle());
+        // A heading set in capitals is shown in normal case (PublicText::title); title_original keeps it as printed.
+        $this->assertSame('Apple Pie. (Common Sense in the Household, no. 1)', $s($b)->publicTitle());
+        $this->assertSame('APPLE PIE.', $s($b)->title_original);
         $this->assertSame('Common Sense in the Household#2', $s($c)->title_suffix);
         $this->assertNull($s($other)->title_suffix, 'records outside the wave books keep their titles');
         $this->assertNull($s($alone)->title_suffix);

@@ -7,6 +7,37 @@ return [
     'contact_email' => env('MACFOOD_CONTACT_EMAIL'),
 
     /*
+     * Where contact-form messages are sent (owner's mailbox). Empty: messages
+     * are only stored and shown in the admin area (Messages).
+     */
+    'contact_notify_to' => env('MACFOOD_CONTACT_NOTIFY_TO', env('MACFOOD_CONTACT_EMAIL')),
+
+    /*
+     * Search engines may index the site only when this is true. Fail-safe:
+     * the default is false (staging, tests of a release), and then every page
+     * answers "noindex, nofollow" (meta and X-Robots-Tag) and robots.txt
+     * disallows everything. Turning it on is a separate owner decision.
+     */
+    'indexable' => (bool) env('SITE_INDEXABLE', false),
+
+    /*
+     * Requests per minute and IP for the database-heavy public pages. A person
+     * never comes close; a script that walks every filter combination does.
+     */
+    'rate_limits' => [
+        'search' => (int) env('MACFOOD_RATE_SEARCH', 60),
+        'listing' => (int) env('MACFOOD_RATE_LISTING', 120),
+    ],
+
+    /*
+     * Extra host names the application answers to besides the host of
+     * APP_URL (comma separated, e.g. "www.example.org"). Every other Host
+     * header is refused, so canonical, sitemap and links always name the
+     * real domain.
+     */
+    'trusted_hosts' => array_values(array_filter(array_map('trim', explode(',', (string) env('TRUSTED_HOSTS', ''))))),
+
+    /*
      * Google AdSense publisher id, e.g. "ca-pub-1234567890123456".
      * The AdSense script is only included when this is set AND adsense_allowed
      * is true. adsense_allowed is deliberately not read from the environment:

@@ -42,3 +42,19 @@ Thumbs.db
 /.lighthouseci
 /test-results
 /playwright-report
+
+# Final hardening (2026-12-24): environment files, dumps, keys, archives, temp checks
+.env.*
+!.env.example
+*.env
+!*.env.example
+*.sql
+*.sql.gz
+*.dump
+*.key
+*.pem
+*.p12
+*.zip
+*.tmp
+/storage/framework/cache/data
+/storage/logs/*.log

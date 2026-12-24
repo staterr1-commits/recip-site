@@ -55,10 +55,13 @@ class SeoController extends Controller
 
     public function pages(): Response
     {
-        $urls = collect([
-            ['loc' => route('home'), 'priority' => '1.0'],
-            ['loc' => route('categories.index'), 'priority' => '0.8'],
-            ['loc' => route('cuisines.index'), 'priority' => '0.8'],
+        $urls = collect([['loc' => route('home'), 'priority' => '1.0']]);
+        // The modern-recipe indexes only once a modern recipe is listed (an empty index is noindex).
+        if (self::listed(Recipe::query())->exists()) {
+            $urls->push(['loc' => route('categories.index'), 'priority' => '0.8']);
+            $urls->push(['loc' => route('cuisines.index'), 'priority' => '0.8']);
+        }
+        $urls = $urls->merge([
             ['loc' => route('about'), 'priority' => '0.3'],
             ['loc' => route('privacy'), 'priority' => '0.2'],
             ['loc' => route('terms'), 'priority' => '0.2'],
@@ -103,7 +106,11 @@ class SeoController extends Controller
             ->orderBy('archive_recipes.culture')
             ->toBase()
             ->get()
-            ->filter(fn ($row) => CatalogDirectory::exists((string) $row->culture));
+            // Alias codes are listed under their cuisine (one URL per cuisine).
+            ->groupBy(fn ($row) => CatalogDirectory::canonical((string) $row->culture))
+            ->map(fn ($rows, $culture) => (object) ['culture' => $culture, 'lastmod' => $rows->max('lastmod')])
+            ->filter(fn ($row) => CatalogDirectory::exists((string) $row->culture))
+            ->values();
         if ($cultures->isNotEmpty()) {
             $urls->push(['loc' => route('archive-recipes.cuisines'), 'lastmod' => self::date($cultures->max('lastmod')), 'priority' => '0.7']);
             foreach ($cultures as $row) {
@@ -148,6 +155,10 @@ class SeoController extends Controller
 
     public function robots(): Response
     {
+        if (config('macfood.indexable') !== true) {
+            return response("User-agent: *\nDisallow: /\n", 200)->header('Content-Type', 'text/plain; charset=UTF-8');
+        }
+
         $lines = [
             'User-agent: *',
             'Disallow: /search',

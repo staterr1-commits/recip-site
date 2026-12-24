@@ -72,7 +72,10 @@ final class CatalogFilters
         }
         foreach (['culture' => 'culture', 'collection' => 'collection', 'source' => ArchiveClaims::TITLE_COLUMN, 'status' => 'status', 'policy' => 'content_policy'] as $key => $column) {
             if (isset($v[$key])) {
-                $query->where("{$t}.{$column}", $v[$key]);
+                // A cuisine filter also matches its alias codes (archive_catalog.culture_aliases).
+                $key === 'culture'
+                    ? $query->whereIn("{$t}.{$column}", CatalogDirectory::members(CatalogDirectory::canonical((string) $v[$key])))
+                    : $query->where("{$t}.{$column}", $v[$key]);
             }
         }
         if (isset($v['theme'])) {

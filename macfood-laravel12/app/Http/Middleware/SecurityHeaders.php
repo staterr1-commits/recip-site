@@ -41,6 +41,12 @@ class SecurityHeaders
             header_remove('X-Powered-By');
         }
 
+        // Staging / not yet indexable: tell crawlers on every response,
+        // also for files and error pages (meta tags only cover HTML).
+        if (config('macfood.indexable') !== true) {
+            $headers->set('X-Robots-Tag', 'noindex, nofollow');
+        }
+
         if ($request->isSecure() && app()->environment('production')) {
             $headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }

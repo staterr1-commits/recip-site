@@ -171,7 +171,7 @@ class ArchiveListingTest extends TestCase
         $this->get('/historical-recipes/ye-old-american?page=2')
             ->assertOk()
             ->assertSee('Charlie')->assertSee('Delta')->assertDontSee('Alpha')->assertDontSee('>Echo<', false)
-            ->assertSee('<title>Early American historical recipes – page 2 |', false)
+            ->assertSee('<title>Ye Old American Recipe Book — historical recipes, page 2', false)
             ->assertSee('<link rel="canonical" href="'.route('archive-recipes.collection', 'ye-old-american').'?page=2">', false);
 
         $this->get('/historical-recipes/ye-old-american?page=3')->assertOk()->assertSee('Echo');

@@ -1,0 +1,8 @@
+# OnFailure=macfood-failure-alert@%n.service on scheduler, backup and
+# restore-verify units: a failed run is reported at once.
+[Unit]
+Description=MacFood alert: %i failed
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'logger -t macfood-monitor -p user.err "PROBLEM: unit %i failed"; . /etc/macfood/monitor.conf 2>/dev/null; [ -n "$ALERT_EMAIL" ] && command -v sendmail >/dev/null && printf "To: %%s\nSubject: [MacFood] %i failed\n\n%%s\n" "$ALERT_EMAIL" "$(journalctl -u %i -n 30 --no-pager)" | sendmail -t || true'

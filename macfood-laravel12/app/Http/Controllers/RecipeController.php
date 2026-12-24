@@ -45,7 +45,9 @@ class RecipeController extends Controller
             'isFiltered' => $q !== '' || $category || $cuisine,
             'regions' => CatalogDirectory::regions(),
             'popular' => CatalogDirectory::popular(8),
-            'historicalTotal' => CatalogDirectory::totalVisible(),
+            'historicalTotal' => CatalogDirectory::archiveTotals()['recipes'],
+            'collectionTotal' => CatalogDirectory::archiveTotals()['collections'],
+            'cuisineTotal' => CatalogDirectory::cuisinesWithRecipes(),
             'themes' => CatalogTheme::query()->visible()->orderBy('position')->orderBy('title')->limit(5)->get(),
             'historical' => ArchiveRecipe::query()->visibleOnSite(PublicationPermission::SCOPE_LISTING)
                 ->select(array_map(fn ($c) => 'archive_recipes.'.$c, ArchiveRecipe::LISTING_COLUMNS))

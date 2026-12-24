@@ -1,0 +1,9 @@
+[Unit]
+OnFailure=macfood-failure-alert@%n.service
+Description=MacFood scheduler (one run)
+
+[Service]
+Type=oneshot
+User=macfood
+WorkingDirectory=/var/www/macfood/current
+ExecStart=/usr/bin/php artisan schedule:run

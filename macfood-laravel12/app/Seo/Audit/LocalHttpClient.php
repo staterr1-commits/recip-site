@@ -16,6 +16,13 @@ use InvalidArgumentException;
  */
 final class LocalHttpClient
 {
+    /**
+     * Request attribute of a page the auditor renders in-process. Only code
+     * can set request attributes (never a visitor), so rate limits can let
+     * these renders through.
+     */
+    public const INTERNAL_ATTRIBUTE = 'macfood.seo_audit_render';
+
     private ?array $saved = null;
 
     public function __construct(private readonly Application $app) {}
@@ -74,6 +81,7 @@ final class LocalHttpClient
 
         $kernel = $this->app->make(Kernel::class);
         $request = Request::create($url, 'GET', server: ['HTTP_ACCEPT' => 'text/html,application/xml;q=0.9,*/*;q=0.8']);
+        $request->attributes->set(self::INTERNAL_ATTRIBUTE, true);
         $response = $kernel->handle($request);
         $body = (string) $response->getContent();
         $kernel->terminate($request, $response);

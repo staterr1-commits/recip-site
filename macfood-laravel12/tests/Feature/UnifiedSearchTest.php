@@ -314,7 +314,7 @@ class UnifiedSearchTest extends TestCase
         $this->get('/search?q=quince')->assertOk()->assertSee('1,030 results', false)->assertSee('page=43', false);
         $last = $this->get('/search?q=quince&page=43')->assertOk();
         $this->assertSame(1030 - 42 * 24, substr_count($last->getContent(), '<article'));
-        $this->get('/search?q=quince&page=44')->assertOk()->assertSee('No recipes found');
+        $this->get('/search?q=quince&page=44')->assertOk()->assertSee('This page is past the last page of results.');
         $this->assertSame(1030, app(RecipeSearch::class)->search('quince', [], 'en', 24, 43)->results->total());
     }
 
